@@ -477,10 +477,10 @@ header,.me{transition:opacity .4s}
   const kits = {}; const kit = (k, f) => kits[k] || (kits[k] = f());
   // the point (and heading) at distance d along a line of points, or null past its end
   const along = (pts, d) => { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [c, e] = pts[i + 1], l = Math.hypot(c - a, e - b); if (d <= l) return [a + (c - a) * d / l, b + (e - b) * d / l, c - a]; d -= l; } return null; };
-  const buildIsland = id => {
-    const S = SPEC[id], b = S.blobs, x0 = Math.min(...b.map(q => q[0] - q[2] * 1.4)), x1 = Math.max(...b.map(q => q[0] + q[2] * 1.4)), y0 = Math.min(...b.map(q => (q[1] - q[2] * 1.4) * SQ)), y1 = Math.max(...b.map(q => (q[1] + q[2] * 1.4) * SQ));
+  const buildIsland = (id, S = SPEC[id], K = 1) => {
+    const b = S.blobs, x0 = Math.min(...b.map(q => q[0] - q[2] * 1.4)), x1 = Math.max(...b.map(q => q[0] + q[2] * 1.4)), y0 = Math.min(...b.map(q => (q[1] - q[2] * 1.4) * SQ)), y1 = Math.max(...b.map(q => (q[1] + q[2] * 1.4) * SQ));
     const M = 26, w = R(x1 - x0) + M * 2, h = R(y1 - y0) + M * 2, cx = R(-x0) + M, cy = R(-y0) + M, land = new Uint8Array(w * h), kind = new Uint8Array(w * h), F = new Float32Array(w * h), o = Sp(w, h, cx, cy);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const gx = x - cx, gy = (y - cy) / SQ; let v = 0; for (const [a, c, r] of b) v += (r * r / ((gx - a) ** 2 + (gy - c) ** 2 + 1)) ** 2; v *= .78 + vnoise(gx / 17, gy / 17, S.seed) * .5; F[y * w + x] = v; if (v > 1) land[y * w + x] = 1; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const gx = x - cx, gy = (y - cy) / SQ; let v = 0; for (const [a, c, r] of b) v += (r * r / ((gx - a) ** 2 + (gy - c) ** 2 + 1)) ** 2; v *= .78 + vnoise(gx / 17 / K, gy / 17 / K, S.seed) * .5; F[y * w + x] = v; if (v > 1) land[y * w + x] = 1; }
     const pathD = (x, y) => { let d = 99; const p = S.path || []; for (let i = 0; i < p.length - 1; i++) { const [ax, ay] = p[i], [bx, by] = p[i + 1], t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); d = Math.min(d, Math.hypot(x - ax - (bx - ax) * t, (y - ay - (by - ay) * t) * 1.5)); } return d; };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x, gx = x - cx, gy = y - cy, bb = bay(x, y) - .5;
@@ -515,7 +515,11 @@ header,.me{transition:opacity .4s}
     for (const p of props) { p.from = .85; for (let q = .1; q < .85; q += .03) { const a = R(cx + p.x / q), b = R(cy + (p.y + (p.dy || 0) * .6) / q); if (a >= 0 && b >= 0 && a < w && b < h && land[b * w + a]) { p.from = q; break; } } }
     return { id, elev, kind, slots, spots, guests: [], S, sp: o, w, h, cx, cy, land, rings, props, folk: S.folk.map(([pose, x, y, look]) => ({ pose, x, y, look })), rx: (x1 - x0) / 2 - 12, ry: (y1 - y0) / 2 - 6, tall: Math.max(...props.map(q => (q.palm ? q.palm[1] : q.sp).ay - q.y)), ph: hash(S.seed, 7) * 6.3 };
   };
-  const built = Object.keys(SPEC).map(buildIsland), sub = submarine();
+  // on upright phones and tablets the middle island is 1.2 times as big. The house, with its door, and the hosts keep their places
+  const bigger = (S, K) => ({ ...S, blobs: S.blobs.map(b => b.map(v => v * K)), path: S.path.map(([x, y], i) => i ? [R(x * K), R(y * K)] : [x, y]),
+    props: S.props.map(([k, x, y, p, q]) => k === 'house' ? [k, x, y] : [k, R(x * K), R(y * K), p && R(p * K), q]), folk: S.folk.map(([k, x, y, l]) => [k, R(x * K), R(y * K), l]) });
+  const HOMES = [null, null];
+  const built = Object.keys(SPEC).map(id => buildIsland(id)), sub = submarine();
 
   /* ---------- where everything sits (art pixels) ---------- */
   const LAY = {
@@ -523,13 +527,13 @@ header,.me{transition:opacity .4s}
       swim: [[[290, 52], [440, 58], [420, 84], [300, 78]], [[62, 217], [152, 217]], [[152, 231], [62, 231]], [[250, 300], [390, 296], [400, 316], [262, 322]], [[230, 374], [400, 370]], [[474, 160], [560, 156], [548, 176], [486, 180]], [[24, 80], [124, 86], [104, 98], [34, 96]], [[628, 262], [668, 268], [640, 280]]],
       lanes: [[56, 210, 134], [56, 224, 134], [56, 238, 134]], sail: [[[330, 30], [470, 30]], [[176, 152], [212, 148]]], row: [[268, 350], [392, 346]], shark: [[430, 272], [360, 284], [300, 280]], dolphins: [[330, 398, 1, 0], [440, 138, -1, 3.1], [664, 150, -1, 1.6]], crate: [650, 316] },
     // tall phones
-    P: { W: 380, H: 800, min: [353, 690], at: { ocean: [100, 118], merch: [286, 172], swim: [80, 260], gold: [260, 300], home: [184, 428], chat: [94, 574], music: [274, 634] },
-      swim: [[[190, 74], [330, 80], [318, 100], [200, 96]], [[38, 315], [126, 315]], [[126, 329], [38, 329]], [[150, 194], [206, 198], [196, 218], [146, 214]], [[190, 512], [350, 518], [330, 540], [200, 534]], [[24, 498], [96, 495]], [[40, 660], [140, 654], [130, 676], [50, 678]], [[30, 742], [150, 738], [140, 760], [44, 762]]],
-      lanes: [[32, 308, 134], [32, 322, 134], [32, 336, 134]], sail: [[[180, 40], [240, 40]]], row: [[180, 752], [262, 748]], shark: [[300, 560], [220, 556]], dolphins: [[168, 352, 1, 0], [358, 500, -1, 3.1], [26, 176, 1, 1.6]], crate: [348, 548] },
+    P: { W: 380, H: 800, min: [353, 690], at: { ocean: [100, 118], merch: [286, 190], swim: [98, 278], gold: [260, 316], home: [178, 440], chat: [94, 612], music: [274, 634] },
+      swim: [[[190, 74], [330, 80], [318, 100], [200, 96]], [[56, 333], [144, 333]], [[144, 347], [56, 347]], [[156, 196], [206, 200], [198, 218], [154, 214]], [[190, 512], [350, 518], [330, 540], [200, 534]], [[22, 520], [84, 517]], [[40, 694], [140, 688], [130, 710], [50, 712]], [[30, 742], [150, 738], [140, 760], [44, 762]]],
+      lanes: [[50, 326, 134], [50, 340, 134], [50, 354, 134]], sail: [[[180, 40], [240, 40]]], row: [[180, 752], [262, 748]], shark: [[300, 560], [220, 556]], dolphins: [[358, 500, -1, 3.1], [26, 176, 1, 1.6]], crate: [348, 548] },
     // shorter phones, and phones with the browser's bars showing
-    M: { W: 380, H: 600, min: [353, 540], at: { ocean: [146, 50], merch: [302, 114], swim: [66, 158], gold: [268, 200], home: [176, 322], chat: [90, 500], music: [276, 448] },
-      swim: [[[148, 92], [206, 96], [196, 116], [144, 112]], [[26, 213], [110, 213]], [[110, 227], [26, 227]], [[118, 412], [176, 408]], [[200, 562], [284, 558]]],
-      lanes: [[20, 206, 110], [20, 220, 110], [20, 234, 110]], sail: [[[24, 298], [50, 296]]], row: [[176, 588], [262, 584]], shark: [[20, 382], [84, 378]], dolphins: [[36, 592, 1, 0], [290, 292, 1, 3.1]], crate: [348, 366] },
+    M: { W: 380, H: 600, min: [353, 540], at: { ocean: [146, 50], merch: [302, 128], swim: [84, 172], gold: [268, 212], home: [158, 326], chat: [90, 518], music: [276, 448] },
+      swim: [[[148, 92], [206, 96], [196, 116], [144, 112]], [[44, 227], [128, 227]], [[128, 241], [44, 241]], [[118, 412], [176, 408]], [[200, 562], [284, 558]]],
+      lanes: [[38, 220, 110], [38, 234, 110], [38, 248, 110]], sail: [[[226, 42], [262, 41]]], row: [[176, 588], [262, 584]], shark: [[20, 382], [84, 378]], dolphins: [[306, 292, 1, 3.1]], crate: [348, 366] },
     // phones held sideways
     W: { W: 780, H: 350, min: [655, 318], at: { swim: [80, 142], ocean: [236, 66], chat: [206, 290], home: [386, 190], merch: [552, 86], gold: [704, 156], music: [574, 280] },
       swim: [[[300, 60], [430, 56], [420, 78], [310, 82]], [[46, 197], [136, 197]], [[136, 211], [46, 211]], [[330, 300], [440, 296], [430, 318], [340, 320]], [[24, 300], [104, 296]], [[516, 150], [560, 146], [566, 166], [524, 168]]],
@@ -559,6 +563,8 @@ header,.me{transition:opacity .4s}
     S = L; PX = p; cw = w; ch = h;
     world.style.width = cw * PX + 'px'; world.style.height = ch * PX + 'px';
     const sx = clamp(cw / L.W, .82, 1.4), sy = clamp(ch / L.H, .82, 1.3), map = ([x, y]) => [cw / 2 + (x - L.W / 2) * sx, ch / 2 + (y - L.H / 2) * sy];
+    const up = key === 'P' || key === 'M' ? 1 : 0, hi = built.findIndex(b => b.id === 'home'); HOMES[0] = HOMES[0] || built[hi]; if (up && !HOMES[1]) HOMES[1] = buildIsland('home', bigger(SPEC.home, 1.2), 1.2);
+    const swap = built[hi] !== HOMES[up], first = !isles.length; built[hi] = HOMES[up];
     isles = built.map(b => { const [X, Y] = map(L.at[b.id]); return Object.assign(b, { X: R(L.min ? clamp(X, b.rx + 3, cw - b.rx - 3) : X), Y: R(Y) }); });
     { const [X, Y] = map(L.at.ocean); isles.push({ id: 'ocean', X: R(X), Y: R(Y), rx: 42, ry: 2, tall: 34, ph: 1 }); }
     isles.sort((a, b) => a.Y - b.Y); RISE[key === 'P' || key === 'M' ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? 1.15 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
@@ -570,12 +576,12 @@ header,.me{transition:opacity .4s}
     movers = L.swim.map((q, i) => ({ t: 'swim', p: pathOf(q, q.length > 2, 11 + i % 3 * 2, q.length === 2 && i < 3 ? swimMap : map), off: i * 23, suit: SUITS[i % 6], hist: [], i, lane: q.length === 2 && i < 3 }))
       .concat(L.sail.map((q, i) => ({ t: 'sail', p: pathOf(q, false, 5, map), off: i * 40 })), [{ t: 'row', p: pathOf(L.row, false, 8, map), off: 0 }, { t: 'shark', p: pathOf(L.shark, false, 12, map), off: 0 }]);
     const lane = L.lanes.map(([a, b, c]) => [...swimMap([a, b]), c - a]); isles.find(i => i.id === 'swim').lanes = lane;
-    dols = L.dolphins.map(([x, y, dir, off]) => { const [X, Y] = map([x, y]); const X0 = R(X), Y0 = R(Y), h = isles.find(i => i.id === 'home'); return { X: X0, Y: Y0, dir, off, near: Math.max(X0, X0 + dir * 70) > h.X - 135 && Math.min(X0, X0 + dir * 70) < h.X + 135 && Y0 > h.Y - 130 && Y0 - 40 < h.Y - 40 }; });
+    dols = L.dolphins.map(([x, y, dir, off]) => { const [X, Y] = map([x, y]); const X0 = R(X), Y0 = R(Y), h = isles.find(i => i.id === 'home'); return { X: X0, Y: Y0, dir, off, near: Math.max(X0, X0 + dir * 70) > h.X - h.rx - 28 && Math.min(X0, X0 + dir * 70) < h.X + h.rx + 28 && Y0 > h.Y - 130 && Y0 - 40 < h.Y - 40 }; });
     crate = map(L.crate).map(R);
     gulls = [0, 1, 2].map(i => ({ x: cw * (.2 + i * .3), y: ch * (.1 + i * .23), v: 15 + i * 3, p: i * 2 }));
     labels.innerHTML = '';
     labs = isles.map(it => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lab'; b.dataset.id = it.id; b.style.setProperty('--fs', '22px'); b.style.transform = `translate(${(it.X - 30) * PX}px,${(it.Y - 10) * PX}px)`; b.innerHTML = `<span class="nm">${info[it.id]}</span>${it.id === 'music' ? '<span class="sl" id="sl-music"></span>' : ''}`; labels.appendChild(b); return { b, it }; });
-    if (cam && cam.it) cam.it = isles.find(i => i.id === cam.it.id); applyCam(); tickLabel(); if (reduce) { frame(last); }
+    if (cam && cam.it) cam.it = isles.find(i => i.id === cam.it.id); applyCam(); tickLabel(); if (swap && !first) placeGuests(); if (reduce) { frame(last); }
   };
 
   /* ---------- the three hosts on Home: pixel sprites with big heads that jump with their arms up ----------
