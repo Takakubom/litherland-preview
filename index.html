@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0561b4">
 <title>Litherland Islands</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,10 +15,12 @@
    PICTURE: small painted sprites with one light from the top left: olive trees, palms, a coral-roofed house, shop, stage, camp, submarine.
    COLOUR and TYPE: cobalt sea, peach sand, olive and gold leaves, coral as the one accent. Jersey 15 for the coin count, the same dot type in the cards.
    LAYOUT: one full screen, no horizon; tapping flies the camera in and opens a plain card. */
-:root{--sea:#066bc0;--ink:#1b3577;--red:#d9412b;--card:#fffaf0;--soft:#4a5b78}
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sea:#066bc0;--ink:#1b3577;--red:#d9412b;--card:#fffaf0;--soft:#4a5b78}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--sea);color:#fff;font:20px/1.4 "Jersey 15","Hiragino Kaku Gothic ProN",sans-serif;overflow:hidden;-webkit-font-smoothing:none}
+html{overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--sea);color:#fff;font:20px/1.4 "Jersey 15","Hiragino Kaku Gothic ProN",sans-serif;overflow:hidden;-webkit-font-smoothing:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#cv,.burger,.me,.menu,.hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fv{position:relative;height:100vh;height:100svh;overflow:hidden;overflow:clip;background:#0561b4}
 .world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
 canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -40,7 +43,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .lab{transition:opacity .3s}
 .lab:hover .nm,.lab.on .nm{color:#ffe27a}
 .lab:focus-visible{outline:2px dashed #fff;outline-offset:2px}
-header{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:12px;padding:24px;pointer-events:none}
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(24px + var(--st)) calc(24px + var(--sr)) 24px calc(24px + var(--sl));pointer-events:none}
 header>*{pointer-events:auto}
 button{font:inherit;cursor:pointer}
 .sub{border:3px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px;min-height:44px;white-space:nowrap}
@@ -57,7 +60,8 @@ button{font:inherit;cursor:pointer}
 .panel li{padding:5px 0 5px 14px;position:relative;color:#4a4f5a}
 .panel li::before{content:"";position:absolute;left:2px;top:14px;width:5px;height:5px;background:#b9bec8}
 .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#7a808c;font:20px/1 sans-serif}
-.x:hover{background:#f1f2f4}
+@media(hover:hover){.x:hover{background:#f1f2f4}}
+.x::after{content:"";position:absolute;inset:-8px}
 .count{display:flex;gap:6px;margin-top:8px}
 .count div{flex:1;text-align:center;background:#f3f4f6;color:#16181d;border-radius:8px;padding:6px 2px}
 .count b{display:block;font-size:32px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1}
@@ -65,7 +69,7 @@ button{font:inherit;cursor:pointer}
 .price{font-size:40px;font-weight:400;margin-top:4px;line-height:1.2}
 .price small{font-size:19px;font-weight:400;color:#7a808c}
 .cta{margin-top:12px;width:100%;border:0;border-radius:10px;min-height:44px;background:#16181d;color:#fff;font:inherit;font-size:22px}
-.cta:hover{background:#2b2f38}
+@media(hover:hover){.cta:hover{background:#2b2f38}}
 .note{font-size:17px;line-height:1.2;color:#7a808c}
 .panel .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:0;list-style:none}
 .panel .days li{display:grid;justify-items:center;gap:4px;padding:6px 0 7px;border-radius:10px;background:#f3f4f6;color:#16181d}
@@ -76,7 +80,7 @@ button{font:inherit;cursor:pointer}
 .days .done{opacity:.45}
 .panel .days .now{background:#fff;outline:2px solid #16181d;outline-offset:-2px}
 .ghost{border:1px solid #d5d8de;border-radius:10px;background:#fff;color:#16181d;min-height:40px;padding:0 16px;font:inherit;font-size:21px}
-.ghost:hover{background:#f3f4f6}
+@media(hover:hover){.ghost:hover{background:#f3f4f6}}
 .ghost.plain{border:0;width:100%;margin-top:4px;color:#7a808c;font-size:19px}
 /* the avatar maker opens in the middle: one column on phones, two side by side where there is room */
 .panel.big{max-height:calc(100% - 20px)}
@@ -107,7 +111,7 @@ button{font:inherit;cursor:pointer}
 .sw[aria-pressed=true] i{outline:2px solid #16181d;outline-offset:2px}
 .th{width:36px}.th canvas{width:32px;height:32px;border-radius:8px;background:#eaf2fb}
 .th[aria-pressed=true] canvas{outline:2px solid #16181d}
-.me{position:absolute;right:28px;bottom:28px;z-index:6;width:72px;height:72px;border:0;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center}
+.me{position:absolute;right:calc(28px + var(--sr));bottom:calc(28px + var(--sb));z-index:6;width:72px;height:72px;border:0;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center}
 .me canvas{width:55px;height:55px;border-radius:50%;image-rendering:pixelated}
 .me span{position:absolute;right:-1px;bottom:-1px;width:26px;height:26px;border-radius:50%;background:#ff6a3d;border:2px solid #fff}
 .me span::before,.me span::after{content:"";position:absolute;left:5px;top:10px;width:12px;height:2px;background:#fff}
@@ -121,15 +125,16 @@ button{font:inherit;cursor:pointer}
 .burger[aria-expanded=true] i{background:transparent}
 .burger[aria-expanded=true] i::before{transform:rotate(45deg)}.burger[aria-expanded=true] i::after{transform:rotate(-45deg)}
 .burger:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
-.menu{position:absolute;z-index:11;left:24px;top:86px;width:232px;max-height:calc(100% - 100px);overflow:auto;background:#fff;color:#16181d;border-radius:14px;padding:6px;font:21px/1.2 "Jersey 15","DotGothic16","Hiragino Kaku Gothic ProN",sans-serif;font-synthesis:none;transition:opacity .16s,translate .18s ease}
+.menu{position:absolute;z-index:11;left:calc(24px + var(--sl));top:calc(86px + var(--st));width:232px;max-height:calc(100% - 100px);overflow:auto;background:#fff;color:#16181d;border-radius:14px;padding:6px;font:21px/1.2 "Jersey 15","DotGothic16","Hiragino Kaku Gothic ProN",sans-serif;font-synthesis:none;transition:opacity .16s,translate .18s ease}
 .menu[hidden]{display:block;opacity:0;translate:0 -6px;pointer-events:none;visibility:hidden}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:4px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left}
-.menu button:hover,.menu button[aria-current=true]{background:#f1f3f6}
+.menu button[aria-current=true],.menu button:active{background:#f1f3f6}
+@media(hover:hover){.menu button:hover{background:#f1f3f6}}
 .menu button:focus-visible{outline:2px solid #2f6fd1;outline-offset:-2px}
 .menu canvas{flex:none;width:36px;height:36px;image-rendering:pixelated}
 header,.me{transition:opacity .4s}
 .fv.intro header,.fv.intro .me{opacity:0;pointer-events:none}
-@media(max-width:600px){header{padding:12px}.burger{width:46px;height:46px}.menu{left:12px;top:66px}.me{width:60px;height:60px;right:12px;bottom:12px}.me canvas{width:44px;height:44px}}
+@media(max-width:600px){header{padding:calc(12px + var(--st)) calc(12px + var(--sr)) 12px calc(12px + var(--sl))}.burger{width:46px;height:46px}.menu{left:calc(12px + var(--sl));top:calc(66px + var(--st))}.me{width:60px;height:60px;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb))}.me canvas{width:44px;height:44px}}
 .me:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
 .toast{position:absolute;left:50%;bottom:36px;translate:-50% 0;z-index:12;margin:0;background:#16181d;color:#fff;border-radius:10px;padding:10px 16px;width:max-content;max-width:calc(100% - 180px);font:19px/1.3 "Jersey 15","DotGothic16","Hiragino Kaku Gothic ProN",sans-serif}
 .toast[hidden]{display:none}
@@ -138,6 +143,30 @@ header,.me{transition:opacity .4s}
 .hud{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:26px;letter-spacing:.03em;color:#fff;background:rgba(27,53,119,.9);padding:6px 12px;line-height:1}
 .hud[hidden]{display:none}
 .hud i{display:block;width:14px;height:14px;background:#f2c14e;border:2px solid #c98a1e;border-radius:50%}
+.toast{bottom:calc(36px + var(--sb))}
+@media(min-width:601px) and (max-width:1100px){.me{right:calc(16px + var(--sr));bottom:calc(16px + var(--sb))}}
+/* the save button stays in reach however short the screen is */
+.panel.big .av-foot{position:sticky;bottom:0;z-index:1;background:#fff}
+@media(max-width:539px){.av-foot{display:contents}.panel.big .cta{position:sticky;bottom:8px;z-index:1;box-shadow:0 0 0 8px #fff}.av-row{margin-top:3px}.av-me{margin-top:10px}}
+/* phones held sideways: small controls, the menu in two columns, a compact card that stands beside its island */
+@media(max-height:500px) and (orientation:landscape){
+  header{padding:calc(12px + var(--st)) calc(12px + var(--sr)) 12px calc(12px + var(--sl))}.burger{width:46px;height:46px}.menu{left:calc(12px + var(--sl));top:calc(66px + var(--st))}.me{width:60px;height:60px;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb))}.me canvas{width:44px;height:44px}
+  .menu,.menu[hidden]{display:grid}
+  .menu{grid-template-columns:1fr 1fr;width:400px;max-width:calc(100% - 24px);max-height:calc(100% - 76px)}
+  .tags{font-size:16px}.tags.near{font-size:12px}
+  .panel{width:min(320px,44%);padding:14px 16px;font-size:17px;line-height:1.22;max-height:calc(100% - 68px)}
+  .panel.mid{width:min(340px,calc(100% - 20px));max-height:calc(100% - 20px)}
+  .panel h2{font-size:26px}.panel .tag{font-size:16px}
+  .panel ul:not(.days){display:grid;grid-template-columns:auto auto;column-gap:10px;margin-top:6px}
+  .panel li{padding:3px 0 3px 14px}.panel li::before{top:10px}
+  .panel .days{margin-top:8px}.panel .days li{padding:5px 0}
+  .count b{font-size:27px}.price{font-size:32px}
+  .cta{margin-top:10px;min-height:42px;font-size:20px}.ghost.plain{min-height:34px;font-size:17px;margin-top:2px}
+  .panel.big{padding:14px 18px;max-height:calc(100% - 16px)}
+  .panel.big>div>p:first-of-type{display:none}
+  .av{grid-template-columns:130px minmax(0,1fr);gap:20px;margin-top:10px}.av-me canvas{width:130px;height:138px;margin-bottom:8px}.av-row{margin-top:2px}.panel.big .av-foot{margin-top:4px;padding:8px 0}.panel.big{padding-bottom:6px}
+  .fv.reading .me{opacity:0;pointer-events:none}
+}
 .hud b{font-weight:400;font-variant-numeric:tabular-nums;min-width:2ch}
 .hud.bump{animation:bump .25s steps(3)}
 @keyframes bump{50%{transform:scale(1.25)}}
@@ -441,9 +470,18 @@ header,.me{transition:opacity .4s}
     L: { W: 680, H: 405, at: { home: [338, 212], merch: [528, 92], gold: [608, 206], music: [524, 332], chat: [142, 326], swim: [96, 162], ocean: [206, 92] },
       swim: [[[290, 52], [440, 58], [420, 84], [300, 78]], [[62, 217], [152, 217]], [[152, 231], [62, 231]], [[250, 300], [390, 296], [400, 316], [262, 322]], [[230, 374], [400, 370]], [[474, 160], [560, 156], [548, 176], [486, 180]], [[24, 80], [124, 86], [104, 98], [34, 96]], [[628, 262], [668, 268], [640, 280]]],
       lanes: [[56, 210, 134], [56, 224, 134], [56, 238, 134]], sail: [[[330, 30], [470, 30]], [[176, 152], [212, 148]]], row: [[268, 350], [392, 346]], shark: [[430, 272], [360, 284], [300, 280]], dolphins: [[330, 398, 1, 0], [440, 138, -1, 3.1], [664, 150, -1, 1.6]], crate: [650, 316] },
-    P: { W: 380, H: 800, at: { ocean: [100, 118], merch: [286, 172], swim: [80, 244], gold: [316, 306], home: [184, 428], chat: [96, 592], music: [276, 690] },
-      swim: [[[190, 74], [330, 80], [318, 100], [200, 96]], [[38, 299], [126, 299]], [[126, 313], [38, 313]], [[180, 246], [236, 250], [222, 268], [176, 264]], [[190, 512], [350, 518], [330, 540], [200, 534]], [[30, 514], [130, 510]], [[196, 596], [240, 590], [226, 612]], [[40, 706], [150, 700], [140, 722], [50, 724]]],
-      lanes: [[32, 292, 134], [32, 306, 134], [32, 320, 134]], sail: [[[230, 46], [340, 46]]], row: [[40, 664], [150, 660]], shark: [[330, 566], [230, 562]], dolphins: [[168, 352, 1, 0], [358, 500, -1, 3.1], [26, 176, 1, 1.6]], crate: [352, 590] }
+    // tall phones
+    P: { W: 380, H: 800, min: [353, 690], at: { ocean: [100, 118], merch: [286, 172], swim: [80, 244], gold: [316, 306], home: [184, 428], chat: [94, 574], music: [274, 656] },
+      swim: [[[190, 74], [330, 80], [318, 100], [200, 96]], [[38, 299], [126, 299]], [[126, 313], [38, 313]], [[180, 246], [236, 250], [222, 268], [176, 264]], [[190, 512], [350, 518], [330, 540], [200, 534]], [[24, 498], [96, 495]], [[40, 660], [140, 654], [130, 676], [50, 678]], [[30, 742], [150, 738], [140, 760], [44, 762]]],
+      lanes: [[32, 292, 134], [32, 306, 134], [32, 320, 134]], sail: [[[180, 40], [240, 40]]], row: [[180, 752], [262, 748]], shark: [[300, 560], [220, 556]], dolphins: [[168, 352, 1, 0], [358, 500, -1, 3.1], [26, 176, 1, 1.6]], crate: [352, 572] },
+    // shorter phones, and phones with the browser's bars showing
+    M: { W: 380, H: 600, min: [353, 540], at: { ocean: [146, 50], merch: [302, 114], swim: [66, 142], gold: [326, 210], home: [176, 322], chat: [90, 500], music: [276, 468] },
+      swim: [[[204, 150], [246, 154], [236, 176], [200, 172]], [[26, 197], [110, 197]], [[110, 211], [26, 211]], [[118, 412], [176, 408]], [[200, 562], [284, 558]]],
+      lanes: [[20, 190, 110], [20, 204, 110], [20, 218, 110]], sail: [[[24, 298], [50, 296]]], row: [[176, 588], [262, 584]], shark: [[20, 382], [84, 378]], dolphins: [[36, 592, 1, 0], [300, 350, 1, 3.1]], crate: [350, 386] },
+    // phones held sideways
+    W: { W: 780, H: 350, min: [655, 318], at: { swim: [80, 142], ocean: [236, 66], chat: [206, 290], home: [386, 190], merch: [552, 86], gold: [704, 156], music: [574, 280] },
+      swim: [[[300, 60], [430, 56], [420, 78], [310, 82]], [[46, 197], [136, 197]], [[136, 211], [46, 211]], [[330, 300], [440, 296], [430, 318], [340, 320]], [[24, 300], [104, 296]], [[516, 150], [560, 146], [566, 166], [524, 168]]],
+      lanes: [[40, 190, 120], [40, 204, 120], [40, 218, 120]], sail: [[[330, 30], [450, 30]]], row: [[330, 340], [450, 336]], shark: [[330, 274], [446, 270]], dolphins: [[20, 338, 1, 0], [566, 184, 1, 3.1]], crate: [734, 236] }
   };
   const info = { home: 'Home', merch: 'Merch', gold: 'Treasure chest', swim: 'Swim camp', chat: 'Chat group', ocean: 'Ocean charity', music: 'New music' };
 
@@ -456,19 +494,21 @@ header,.me{transition:opacity .4s}
   let g = screen, PX = 2, cw = 0, ch = 0, MX = 0, MY = 0, wide = false, shut = -9, view = [0, 0, 0, 0], S = null, isles = [], labs = [], movers = [], gulls = [], dols = [], crate = null, cam = null, hover = null, seaImg = null, sea32 = null, seaCv = document.createElement('canvas'), seaG = seaCv.getContext('2d'), seaT = -1;
   const pathOf = (pts, loop, v, map) => { const p = pts.map(map); if (loop) p.push(p[0]); else p.push(...p.slice(0, -1).reverse()); const seg = []; let len = 0; for (let i = 0; i < p.length - 1; i++) { const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) || 1; seg.push([p[i], p[i + 1], l]); len += l; } return { seg, len, v }; };
   const at = (p, d) => { d = ((d % p.len) + p.len) % p.len; for (const [a, b, l] of p.seg) { if (d <= l) { const k = d / l; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, b[0] - a[0], b[1] - a[1]]; } d -= l; } return [...p.seg[0][0], 1, 0]; };
+  const FLAT = matchMedia('(max-height:500px) and (orientation:landscape)');
   const layout = () => {
-    const vw = fv.clientWidth, vh = fv.clientHeight, L = LAY[vw / vh < .95 ? 'P' : 'L'], dpr = devicePixelRatio || 1;
-    const fit = Math.min(vw / L.W, vh / L.H) * dpr, whole = Math.max(1, Math.floor(fit + .16), L === LAY.P ? Math.min(Math.floor(fit / .83), Math.floor(vw / L.W * dpr + .16)) : 0), // tall screens may squeeze the gaps between islands to keep the islands big
-      p = (whole >= fit * .68 ? whole : fit >= 1.64 ? 2 : fit) / dpr, // whole pixels when they fit; never let the map drop to half size on small screens
+    const vw = fv.clientWidth, vh = fv.clientHeight, key = FLAT.matches ? 'W' : vw / vh >= .95 ? 'L' : vh / vw > 2 ? 'P' : 'M', L = LAY[key], dpr = devicePixelRatio || 1;
+    // art pixels land on whole screen pixels when that fits. Phone layouts may squeeze the gaps between islands (down to L.min) so the islands stay big
+    const fit = (L.min ? Math.min(vw / L.min[0], vh / L.min[1]) : Math.min(vw / L.W, vh / L.H)) * dpr, whole = Math.max(1, Math.floor(fit + (L.min ? .06 : .16))),
+      p = (L.min ? (whole >= fit * .77 && whole <= fit + .06 ? whole : fit) : whole >= fit * .68 ? whole : fit >= 1.64 ? 2 : fit) / dpr,
       w = Math.ceil(vw / p), h = Math.ceil(vh / p);
     if (L === S && p === PX && w === cw && h === ch) return;
     if (trips.size) { trips.clear(); placeGuests(); } // the map is being laid out again, so arrive at once
     S = L; PX = p; cw = w; ch = h;
     world.style.width = cw * PX + 'px'; world.style.height = ch * PX + 'px';
     const sx = clamp(cw / L.W, .82, 1.4), sy = clamp(ch / L.H, .82, 1.3), map = ([x, y]) => [cw / 2 + (x - L.W / 2) * sx, ch / 2 + (y - L.H / 2) * sy];
-    isles = built.map(b => { const [X, Y] = map(L.at[b.id]); return Object.assign(b, { X: R(X), Y: R(Y) }); });
+    isles = built.map(b => { const [X, Y] = map(L.at[b.id]); return Object.assign(b, { X: R(L.min ? clamp(X, b.rx + 3, cw - b.rx - 3) : X), Y: R(Y) }); });
     { const [X, Y] = map(L.at.ocean); isles.push({ id: 'ocean', X: R(X), Y: R(Y), rx: 42, ry: 2, tall: 34, ph: 1 }); }
-    isles.sort((a, b) => a.Y - b.Y); RISE[L === LAY.P ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? .45 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
+    isles.sort((a, b) => a.Y - b.Y); RISE[key === 'P' || key === 'M' ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? .45 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
     { MX = MY = 0; for (const it of isles) for (const H of [150, 330]) { const c = frameOn(it, 340, H); MX = Math.max(MX, c.x / c.p, (vw - c.x) / c.p - cw); MY = Math.max(MY, c.y / c.p, (vh - c.y) / c.p - ch); } MX = Math.ceil(MX) + 2; MY = Math.ceil(MY) + 2; }
     const fw = cw + MX * 2, fh = ch + MY * 2; cv.width = seaCv.width = fw; cv.height = seaCv.height = fh; cv.style.cssText = `position:absolute;left:${-MX * PX}px;top:${-MY * PX}px;width:${fw * PX}px;height:${fh * PX}px`; screen.setTransform(1, 0, 0, 1, MX, MY);
     seaImg = seaG.createImageData(fw, fh); sea32 = new Uint32Array(seaImg.data.buffer); seaT = -1;
@@ -482,7 +522,7 @@ header,.me{transition:opacity .4s}
     gulls = [0, 1, 2].map(i => ({ x: cw * (.2 + i * .3), y: ch * (.1 + i * .23), v: 15 + i * 3, p: i * 2 }));
     labels.innerHTML = '';
     labs = isles.map(it => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lab'; b.dataset.id = it.id; b.style.setProperty('--fs', '22px'); b.style.transform = `translate(${(it.X - 30) * PX}px,${(it.Y - 10) * PX}px)`; b.innerHTML = `<span class="nm">${info[it.id]}</span>${it.id === 'music' ? '<span class="sl" id="sl-music"></span>' : ''}`; labels.appendChild(b); return { b, it }; });
-    applyCam(); tickLabel(); if (reduce) { frame(last); }
+    if (cam && cam.it) cam.it = isles.find(i => i.id === cam.it.id); applyCam(); tickLabel(); if (reduce) { frame(last); }
   };
 
   /* ---------- drawing ---------- */
@@ -931,16 +971,26 @@ header,.me{transition:opacity .4s}
   // Big islands zoom in a little less so the card doesn't cover them; on phones the card sits just above the island
   const cardAt = (x, y) => { panel.style.left = R(x) + 'px'; panel.style.top = R(y) + 'px'; };
   const SPEAKS = { home: [76, 1], merch: [58, -5], gold: [28, -6], music: [58, -20], chat: [62, -5], swim: [44, -10], ocean: [22, -24] };
+  // room taken by a notch or the home bar
+  const inset = () => { const c = getComputedStyle(document.querySelector('header')), base = parseFloat(c.paddingBottom); return { t: parseFloat(c.paddingTop) - base, l: parseFloat(c.paddingLeft) - base, r: parseFloat(c.paddingRight) - base }; };
   const frameOn = (it, W, H) => {
-    const vw = fv.clientWidth, vh = fv.clientHeight, tall = vw < 820 || vh > vw, edge = vw < 820 ? 10 : 24, top0 = vw < 600 ? 66 : 84, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, [ox, oy] = SPEAKS[it.id];
+    const ins = inset(); if (FLAT.matches) { // sideways: the card stands at the right and the island comes up beside it, the speaker facing the card
+      const vw = fv.clientWidth, vh = fv.clientHeight, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, [ox, oy] = SPEAKS[it.id], left = vw - W - 12 - ins.r, room = left - 22 - ins.l;
+      const z = clamp(Math.min(room / (2 * hw * PX), (vh - 16) / ((up + dn) * PX)), 1, 1.6), p = PX * z, X = Math.max(ins.l + room - hw * p, ins.l + room / 2), Y = vh / 2 + (up - dn) / 2 * p, top = clamp(Y + oy * p - H * .5, 58 + ins.t, Math.max(58 + ins.t, vh - H - 10));
+      return { z, p, left, top, side: true, tip: [X + ox * p, Y + oy * p], x: X - it.X * p, y: Y - it.Y * p };
+    }
+    const vw = fv.clientWidth, vh = fv.clientHeight, tall = vw < 820 || vh > vw, edge = vw < 820 ? 10 : 24, top0 = (vw < 600 ? 66 : 84) + ins.t, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, [ox, oy] = SPEAKS[it.id];
     const z = tall ? clamp(Math.min((vw / 2 - 6) / (hw * PX), (vh - top0 - H - 14 - edge) / ((up + dn) * PX)), 1.1, 1.6) : clamp((vw / 2 - edge - W + hw * PX * .4) / (.85 * hw * PX), 1.25, 1.6);
     // the card is a speech bubble: its lower edge floats just above whoever is talking. The island moves down a little if the bubble needs the height
-    const p = PX * z, h = (up + dn) * p, stem = tall ? Math.min(78, (up + oy) * p * .62) : 34, sayY = vh / 2 + ((up - dn) / 2 + oy) * p, down = clamp(top0 + H + stem - sayY, 0, Math.max(0, vh - edge - vh / 2 - h / 2)), cy = vh / 2 + down, tip = [vw / 2 + ox * p, sayY + down];
+    const p = PX * z, h = (up + dn) * p, stem = tall ? clamp(Math.min(90, (up + oy) * p + 8), 36, Math.max(36, vh - edge - top0 - H - (dn - oy) * p)) : 34, sayY = vh / 2 + ((up - dn) / 2 + oy) * p, down = clamp(top0 + H + stem - sayY, 0, Math.max(0, vh - edge - vh / 2 - h / 2, vh - 70 - sayY)), cy = vh / 2 + down, tip = [vw / 2 + ox * p, sayY + down];
     const left = clamp(tall ? tip[0] - W * .6 : tip[0] + 10, edge, vw - W - edge), top = Math.max(top0, tip[1] - stem - H);
     return { z, p, left, top, tip, x: vw / 2 - it.X * p, y: cy + (up - dn) / 2 * p - it.Y * p };
   };
   // the bubble's tail runs from the card's lower edge to the speaker
   const tail = document.getElementById('tail'), tailTo = (c, W, H) => {
+    if (c.side) { const [x, y] = c.tip, b = c.left + 2, m = clamp(y - 12, c.top + 30, c.top + H - 30), d = x - b; tail.style.display = d < -8 && !panel.hidden ? 'block' : 'none';
+      tail.firstElementChild.setAttribute('d', `M${b} ${m - 13}C${b + d * .4} ${m - 11} ${b + d * .75} ${y + (m - y) * .4 - 3} ${x} ${y}C${b + d * .7} ${y + (m - y) * .5 + 5} ${b + d * .4} ${m + 12} ${b} ${m + 13}Z`);
+      panel.style.transformOrigin = `${x - c.left}px ${y - c.top}px`; tail.style.transformOrigin = `${x}px ${y}px`; return; }
     const [x, y] = c.tip, b = c.top + H - 2, m = clamp(x + (c.left > x ? 40 : 6), c.left + 34, c.left + W - 34), d = y - b; tail.style.display = d > 8 && !panel.hidden ? 'block' : 'none';
     tail.firstElementChild.setAttribute('d', `M${m - 15} ${b}C${m - 13} ${b + d * .45} ${x + (m - x) * .28 - 3} ${b + d * .8} ${x} ${y}C${x + (m - x) * .5 + 7} ${b + d * .72} ${m + 13} ${b + d * .4} ${m + 15} ${b}Z`);
     panel.style.transformOrigin = `${x - c.left}px ${y - c.top}px`; tail.style.transformOrigin = `${x}px ${y}px`;
@@ -1004,20 +1054,21 @@ header,.me{transition:opacity .4s}
   const tickPanel = () => { const el = document.getElementById('count'); if (!el) return; const [d, h, mi, se] = left(); el.innerHTML = [[d, 'days'], [pad(h), 'hours'], [pad(mi), 'min'], [pad(se), 'sec']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(''); };
   addEventListener('keydown', () => kb = true); addEventListener('pointerdown', () => kb = false);
   const open = id => {
-    const wasHidden = panel.hidden; lastFocus = document.activeElement; body.innerHTML = content[id](); panel.classList.toggle('big', id === 'avatar'); panel.hidden = false; panel.scrollTop = 0; tickPanel(); shown = id; draft = null; if (id === 'avatar') initEditor(); else if (PLACES.some(q => q[0] === id)) { here = id; swimTo(id); }
-    const stay = id !== 'avatar' && !wasHidden && cam && cam.it && fv.clientWidth >= 820, it = isles.find(i => i.id === id) || (stay ? cam.it : null);
+    const wasHidden = panel.hidden; lastFocus = document.activeElement; body.innerHTML = content[id](); panel.classList.toggle('big', id === 'avatar'); panel.classList.toggle('mid', id === 'bonus'); fv.classList.add('reading'); panel.hidden = false; panel.scrollTop = 0; tickPanel(); shown = id; draft = null; if (id === 'avatar') initEditor(); else if (PLACES.some(q => q[0] === id)) { here = id; swimTo(id); }
+    const stay = id !== 'avatar' && !wasHidden && cam && cam.it, it = isles.find(i => i.id === id) || (stay ? cam.it : null);
     cam = it ? Object.assign([it.X, it.Y - 12], { it }) : null; applyCam();
     // it pops out of the speaker's mouth once the camera has arrived
     if (!reduce && panel.animate) for (const e of [panel, tail]) e.animate(it ? [{ opacity: 0, scale: .1 }, { opacity: 0, scale: .1, offset: .5, easing: 'cubic-bezier(.2,.8,.3,1)' }, { opacity: 1, scale: 1.05, offset: .82, easing: 'ease-in-out' }, { opacity: 1, scale: 1 }] : [{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], { duration: it ? 760 : 220, easing: 'ease-out' });
     labels.classList.toggle('zoom', !!it); for (const l of labs) l.b.classList.toggle('focus', l.it.id === id);
     if (kb) document.getElementById('close').focus({ preventScroll: true });
   };
-  const close = () => { panel.hidden = true; tail.style.display = 'none'; cam = null; applyCam(); labels.classList.remove('zoom'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); };
+  const close = () => { panel.hidden = true; fv.classList.remove('reading'); tail.style.display = 'none'; cam = null; applyCam(); labels.classList.remove('zoom'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); };
   document.getElementById('close').addEventListener('click', close);
   panel.addEventListener('click', e => { if (e.target.dataset.open) open(e.target.dataset.open); if (e.target.id === 'join') { document.getElementById('joinNote').hidden = false; applyCam(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
   setInterval(() => { tickLabel(); if (!panel.hidden) tickPanel(); }, 1000);
 
+  addEventListener('focusout', () => setTimeout(() => { if (scrollY || scrollX) scrollTo(0, 0); }, 60));
   layout();
   const ro = new ResizeObserver(layout); ro.observe(fv);
   placeGuests(); face(); connect();
