@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0561b4">
 <title>Litherland Islands</title>
+<meta name="claude:search" content="Litherland Islands is a pixel-art island world seen from above, like the overworld map of a handheld game. Tap the islands to open cards about merch, new music, a chat group, charity work and a monthly treasure hunt, collect coins, and make a small avatar that stands on an island. Cobalt sea, peach sand and coral accents; three big-headed pixel characters wave and jump for joy on the home island, then dive into the sea. It opens on a tap to start, and a song plays on a loop, with a sound button to turn it off.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Jersey+15&display=swap" rel="stylesheet">
@@ -24,6 +25,9 @@ body{margin:0;background:var(--sea);color:#fff;font:20px/1.4 "Jersey 15","Hiragi
 .fv{position:relative;height:100vh;height:100svh;overflow:hidden;overflow:clip;background:#0561b4}
 .world{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
 canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.hosts{position:absolute;inset:0;pointer-events:none}
+.hosts div{position:absolute;left:0;top:0;overflow:hidden;opacity:0;transition:opacity .2s;will-change:transform}
+.hosts i{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;will-change:transform}
 .labels,.tags{position:absolute;inset:0;pointer-events:none}
 .tags{font:20px/1 "Jersey 15","DotGothic16",sans-serif}
 .tags.near{font-size:13px}
@@ -69,6 +73,8 @@ button{font:inherit;cursor:pointer}
 .price{font-size:40px;font-weight:400;margin-top:4px;line-height:1.2}
 .price small{font-size:19px;font-weight:400;color:#7a808c}
 .cta{margin-top:12px;width:100%;border:0;border-radius:10px;min-height:44px;background:#16181d;color:#fff;font:inherit;font-size:22px}
+.cta:is(a){display:grid;place-items:center;text-decoration:none}
+.cta:is(a):focus-visible{outline:2px solid #2f6fd1;outline-offset:2px}
 @media(hover:hover){.cta:hover{background:#2b2f38}}
 .note{font-size:17px;line-height:1.2;color:#7a808c}
 .panel .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:0;list-style:none}
@@ -80,6 +86,9 @@ button{font:inherit;cursor:pointer}
 .days .done{opacity:.45}
 .panel .days .now{background:#fff;outline:2px solid #16181d;outline-offset:-2px}
 .ghost{border:1px solid #d5d8de;border-radius:10px;background:#fff;color:#16181d;min-height:40px;padding:0 16px;font:inherit;font-size:21px}
+.ghost.wide{width:100%;min-height:44px;margin-top:8px}
+.scrim{position:absolute;inset:0;z-index:9;background:rgba(12,28,64,.42);transition:opacity .25s}
+.scrim[hidden]{display:block;opacity:0;pointer-events:none}
 @media(hover:hover){.ghost:hover{background:#f3f4f6}}
 .ghost.plain{border:0;width:100%;margin-top:4px;color:#7a808c;font-size:19px}
 /* the avatar maker opens in the middle: one column on phones, two side by side where there is room */
@@ -140,6 +149,17 @@ header,.me{transition:opacity .4s}
 .toast[hidden]{display:none}
 .panel button:focus-visible{outline:2px solid #2f6fd1;outline-offset:2px}
 @media(max-width:600px){.lab .sl:not(#sl-music){display:none}.sub{padding:6px 10px;font-size:14px}}
+.gate{position:absolute;inset:0;z-index:20;width:100%;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;font:clamp(24px,3vw,32px)/1 "Jersey 15",sans-serif;letter-spacing:.12em}
+.gate[hidden]{display:none}
+.gate span{animation:blink 2.4s ease-in-out infinite}
+.gate.gone span{animation:none;opacity:0;transition:opacity .15s}
+.gate:focus{outline:none}.gate:focus-visible span{text-decoration:underline;text-underline-offset:.15em}
+@keyframes blink{50%{opacity:.7}}
+.snd{margin-left:auto;width:52px;height:52px;border:0;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center;color:#16181d}
+.hud:not([hidden])+.snd{margin-left:0}
+.snd svg{width:26px;height:26px;shape-rendering:crispEdges}.snd .on{display:none}.snd[aria-pressed=true] .on{display:block}.snd[aria-pressed=true] .off{display:none}
+.snd:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
+@media(max-width:600px){.snd{width:46px;height:46px}}
 .hud{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:26px;letter-spacing:.03em;color:#fff;background:rgba(27,53,119,.9);padding:6px 12px;line-height:1}
 .hud[hidden]{display:none}
 .hud i{display:block;width:14px;height:14px;background:#f2c14e;border:2px solid #c98a1e;border-radius:50%}
@@ -171,23 +191,33 @@ header,.me{transition:opacity .4s}
 .hud.bump{animation:bump .25s steps(3)}
 @keyframes bump{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.world,.panel{transition:none}.hud.bump{animation:none}}
+/* the music button follows the same sizes and notch margins as the menu button; the subscription card goes in two columns on a phone held sideways */
+@media(max-height:500px) and (orientation:landscape){
+  .snd{width:46px;height:46px}
+  .panel.sell{width:min(580px,calc(100% - 20px));max-height:calc(100% - 20px)}.panel.sell .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .panel.sell ul:not(.days){display:block}
+}
 </style>
 </head>
 <body>
 <div class="fv intro" id="fv">
   <div class="world" id="world">
     <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="hosts" id="hosts" aria-hidden="true"></div>
     <div class="tags" id="tags" aria-hidden="true"></div>
     <div class="labels" id="labels"></div>
   </div>
   <header>
     <button class="burger" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i></button>
     <div class="hud" id="hud" hidden aria-live="polite"><i aria-hidden="true"></i><span aria-hidden="true">×</span><b>0</b><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"> coins</span></div>
+    <button class="snd" id="snd" type="button" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 13 13" aria-hidden="true" fill="currentColor"><path d="M1 5h2v3H1zM3 4h1v5H3zM4 3h1v7H4zM5 2h1v9H5z"/><path class="on" d="M7 5h1v3H7zM9 3h1v1H9zM10 4h1v5h-1zM9 9h1v1H9z"/><path class="off" d="M8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM9 7h1v1H9zM8 8h1v1H8z"/></svg></button>
   </header>
   <button class="me" id="meBtn" type="button" aria-label="Create your avatar"><canvas width="110" height="110" aria-hidden="true"></canvas><span aria-hidden="true"></span></button>
+  <button class="gate" id="gate" type="button" hidden><span>TAP TO START</span></button>
   <nav class="menu" id="menu" aria-label="Islands" hidden></nav>
   <p class="toast" id="toast" role="status" hidden></p>
   <svg class="tail" id="tail" aria-hidden="true"><path fill="#fff"/></svg>
+  <div class="scrim" id="scrim" hidden></div>
   <section class="panel" id="panel" hidden aria-live="polite">
     <button class="x" id="close" type="button" aria-label="Close">×</button>
     <div id="pbody"></div>
@@ -266,7 +296,7 @@ header,.me{transition:opacity .4s}
   const palmFrames = (h, seed) => [-1, 0, 1].map(sw => { const L = h * .5, w = R(L * 2.5 + h * .5), H = R(h + L * .8), o = Sp(w, H, w >> 1, H - 2); palmInto(o, w >> 1, H - 2, h, h * .2 * (hash(seed, 9) > .5 ? 1 : -1), seed, sw, L); return o.done(); });
   // the palm on Home: one root that splits into three trunks. sway leans all three together (the foot stays put), fronds lift with flap
   const palm3 = (sway, drag, flap) => {
-    const o = Sp(156, 92, 76, 88), x = 76, y = 88;
+    const o = Sp(184, 96, 90, 92), x = 90, y = 92;
     for (const [dx, dy, h, lean, seed, L] of [[0, 5, 62, 5, 1, 25], [-2, 4, 44, -34, 4, 23], [2, 4, 40, 37, 3, 22]]) palmInto(o, x + dx, y - dy, h, lean + sway * h / 62, seed, 0, L, { fs: drag, flap });
     for (let i = 0; i < 9; i++) { const ww = i < 2 ? 5 : i < 5 ? 4 : 3; for (let d = -ww; d <= ww; d++) o.set(x + d, y - i, i % 3 === 2 ? '#4a2f24' : d < -1 ? '#b48a62' : d < 2 ? '#8c6446' : '#5f4132'); }
     return o.done();
@@ -275,8 +305,8 @@ header,.me{transition:opacity .4s}
   // keeping time: the trunks lean slowly, once each way over four beats, and only the leaves mark the beat,
   // popping up on it and settling back down before the next
   const STEPS = 8, groove = (n, big) => kit('groove' + n + (big ? 'b' : ''), () => {
-    const a = n / STEPS / 4 * 6.2832, u = n % STEPS / STEPS, pop = u < .1 ? .55 : Math.exp(-(u - .125) * 4.2), k = big ? 1.5 : 1;
-    const v = [4 * k * Math.sin(a), 1.6 * k * Math.sin(a - .6), 1.14 - .34 * k * pop]; return palm3(...v);
+    const a = n / STEPS / 4 * 6.2832, u = n % STEPS / STEPS, pop = u < .1 ? .55 : Math.exp(-(u - .125) * 4.2), k = big ? 2.7 : 2, kf = big ? 1.6 : 1.4;
+    const v = [4 * k * Math.sin(a), 1.6 * k * Math.sin(a - .6), 1.14 - .34 * kf * pop]; return palm3(...v);
   });
 
   /* ---------- buildings ---------- */
@@ -286,7 +316,7 @@ header,.me{transition:opacity .4s}
     o.rect(6, 20, 31, 16, '#fff3e2').rect(29, 20, 8, 16, '#e6cdbb');
     for (let y = 0; y < 14; y++) { const x0 = R(10 - y * .55), x1 = R(33 + y * .6); for (let x = x0; x <= x1; x++) o.set(x, 7 + y, y === 0 ? CORALL : y === 13 ? CORALD : y % 4 === 3 ? '#e2532f' : (x + (y >> 2) * 3) % 7 === 0 ? '#ee5c35' : CORAL); }
     o.rect(28, 3, 4, 7, '#e6cdbb').rect(28, 2, 4, 2, CORALD);
-    o.rect(18, 25, 6, 11, '#1c5fa8').rect(19, 26, 4, 4, '#4b97dc'); o.set(22, 31, GOLD);
+    o.rect(17, 23, 8, 13, '#1c5fa8').rect(18, 24, 6, 5, '#4b97dc'); o.set(23, 31, GOLD);
     for (const x of [9, 28]) o.rect(x, 24, 6, 6, '#6cb6ea').rect(x, 24, 6, 1, '#fff').rect(x + 3, 24, 1, 6, '#fff').rect(x, 30, 6, 1, '#7a9a3a').rect(x + 1, 30, 1, 1, '#ff8a9a').rect(x + 4, 30, 1, 1, GOLD);
     return o.rect(16, 36, 10, 2, '#e2bfa3').outline().done();
   };
@@ -412,8 +442,9 @@ header,.me{transition:opacity .4s}
   // blobs: [x, y, r] on the ground. props: [kind, x, y, ...] in pixels from the island centre
   const SPEC = {
     home: { seed: 21, blobs: [[-66, 6, 46], [-14, -16, 54], [44, -4, 52], [72, 22, 34], [6, 34, 40]], grass: 2.3, path: [[-40, 8], [-20, 20], [10, 22], [40, 16], [66, 22]],
-      props: [['house', -42, 6], ['palm3', 20, 4], ['palm', -78, 0, 36, 10], ['palm', 86, 8, 30, 11]],
-      folk: [['cheer', 26, 27, 1], ['cheer', 37, 29, 2], ['cheer', 48, 27, 3], ['walk', -10, 24, 4], ['cheer', 76, 21, 5], ['walk', -58, 21, 6]] },
+      props: [['house', -42, 6], ['palm3', 20, -7], ['palm', -78, 0, 36, 10], ['palm', 86, 8, 30, 11]],
+      hosts: [[-43, 31], [-1, 37], [41, 31]],
+      folk: [['cheer', 54, 30, 1], ['cheer', 62, 25, 2], ['cheer', 69, 30, 3], ['walk', -10, 24, 4], ['cheer', 76, 21, 5], ['walk', -58, 21, 6]] },
     merch: { seed: 7, blobs: [[-30, 2, 38], [20, -4, 42], [44, 12, 24]], grass: 3, props: [['shop', -6, 6], ['palm', 44, 8, 38, 2]], folk: [['cheer', 58, 15, 13]],
       queue: [[8, 13], [-18, 13]], leave: [[8, 13], [27, 14], [32, 0], [26, -6], [-4, -6]], come: [[-10, -6], [-37, -6], [-42, 2], [-38, 13], [-18, 13]] },
     gold: { seed: 11, blobs: [[-18, 0, 34], [22, 4, 32]], grass: 9, cross: [-24, 9], props: [['rock', 18, -8, 46, 28], ['palm', -34, -4, 40, 3], ['chest', 4, 10]], folk: [['cheer', 28, 14, 21]] },
@@ -454,7 +485,7 @@ header,.me{transition:opacity .4s}
     const elev = new Float32Array(w * h); for (let i = 0; i < w * h; i++) if (land[i]) elev[i] = clamp(Math.log(F[i]) / 1.8, 0, 1) * 12 + hash(i, S.seed, 6) * 1.2 + .3;
     const spots = [], taken = S.folk.map(q => [q[1], q[2]]); if (S.fire) taken.push(S.fire); const slots = []; if (S.queue) { for (let d = 0, q; (q = along(S.queue, d)); d += 13) slots.push(q); taken.push(...slots, S.leave[1]); } if (S.cross) taken.push(S.cross);
     for (let i = 0; i < 1500 && spots.length < 16; i++) {
-      const x = R((hash(i, S.seed, 71) - .5) * (w - M * 2)), y = R((hash(i, S.seed, 72) - .5) * (h - M * 2)), k = (y + cy) * w + x + cx; if (!(F[k] > 1.35) || taken.some(([a, c]) => Math.abs(a - x) < 11 && Math.abs(c - y) < 6)) continue;
+      const x = R((hash(i, S.seed, 71) - .5) * (w - M * 2)), y = R((hash(i, S.seed, 72) - .5) * (h - M * 2)), k = (y + cy) * w + x + cx; if (!(F[k] > 1.35) || (S.hosts || []).some(([a, c]) => Math.abs(a - x) < 24 && y < c + 9 && y > c - 60) || taken.some(([a, c]) => Math.abs(a - x) < 11 && Math.abs(c - y) < 6)) continue;
       const clash = props.some(q => { const z = q.palm ? q.palm[1] : q.sp, wide = q.palm ? 4 : z.w * .42; if (q.k === 'pier') return false; if (q.y >= y) { if (q.palm) return Math.abs(q.x - x) < 8 && q.y - y < z.h; return Math.abs(q.x - x) < z.w / 2 + 5 && q.y - y < z.h; } return Math.abs(q.x - x) < wide && y - q.y < (q.k === 'chest' || q.k === 'house' ? 13 : 4); });
       if (!clash) { spots.push([x, y]); taken.push([x, y]); }
     }
@@ -485,7 +516,7 @@ header,.me{transition:opacity .4s}
   };
   const info = { home: 'Home', merch: 'Merch', gold: 'Treasure chest', swim: 'Swim camp', chat: 'Chat group', ocean: 'Ocean charity', music: 'New music' };
 
-  const RISE = { L: ['chat', 'swim', 'ocean', 'merch', 'gold', 'music', 'home'], P: ['ocean', 'merch', 'swim', 'gold', 'chat', 'music', 'home'] }, ARCH0 = 5.7, ARCH1 = 10.5;
+  const RISE = { L: ['chat', 'swim', 'ocean', 'merch', 'gold', 'music', 'home'], P: ['ocean', 'merch', 'swim', 'gold', 'chat', 'music', 'home'] }, ARCH0 = 6.65, ARCH1 = 11.4;
   let t = reduce ? 20 : 0, introT = 0; const iv = () => reduce ? 99 : t - introT;
 
   /* ---------- state ---------- */
@@ -508,7 +539,7 @@ header,.me{transition:opacity .4s}
     const sx = clamp(cw / L.W, .82, 1.4), sy = clamp(ch / L.H, .82, 1.3), map = ([x, y]) => [cw / 2 + (x - L.W / 2) * sx, ch / 2 + (y - L.H / 2) * sy];
     isles = built.map(b => { const [X, Y] = map(L.at[b.id]); return Object.assign(b, { X: R(L.min ? clamp(X, b.rx + 3, cw - b.rx - 3) : X), Y: R(Y) }); });
     { const [X, Y] = map(L.at.ocean); isles.push({ id: 'ocean', X: R(X), Y: R(Y), rx: 42, ry: 2, tall: 34, ph: 1 }); }
-    isles.sort((a, b) => a.Y - b.Y); RISE[key === 'P' || key === 'M' ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? .45 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
+    isles.sort((a, b) => a.Y - b.Y); RISE[key === 'P' || key === 'M' ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? 1.15 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
     { MX = MY = 0; for (const it of isles) for (const H of [150, 330]) { const c = frameOn(it, 340, H); MX = Math.max(MX, c.x / c.p, (vw - c.x) / c.p - cw); MY = Math.max(MY, c.y / c.p, (vh - c.y) / c.p - ch); } MX = Math.ceil(MX) + 2; MY = Math.ceil(MY) + 2; }
     const fw = cw + MX * 2, fh = ch + MY * 2; cv.width = seaCv.width = fw; cv.height = seaCv.height = fh; cv.style.cssText = `position:absolute;left:${-MX * PX}px;top:${-MY * PX}px;width:${fw * PX}px;height:${fh * PX}px`; screen.setTransform(1, 0, 0, 1, MX, MY);
     seaImg = seaG.createImageData(fw, fh); sea32 = new Uint32Array(seaImg.data.buffer); seaT = -1;
@@ -523,6 +554,46 @@ header,.me{transition:opacity .4s}
     labels.innerHTML = '';
     labs = isles.map(it => { const b = document.createElement('button'); b.type = 'button'; b.className = 'lab'; b.dataset.id = it.id; b.style.setProperty('--fs', '22px'); b.style.transform = `translate(${(it.X - 30) * PX}px,${(it.Y - 10) * PX}px)`; b.innerHTML = `<span class="nm">${info[it.id]}</span>${it.id === 'music' ? '<span class="sl" id="sl-music"></span>' : ''}`; labels.appendChild(b); return { b, it }; });
     if (cam && cam.it) cam.it = isles.find(i => i.id === cam.it.id); applyCam(); tickLabel(); if (reduce) { frame(last); }
+  };
+
+  /* ---------- the three hosts on Home: pixel sprites with big heads that jump with their arms up ----------
+     hosts/a.png, b.png, c.png hold twelve frames of 68 x 96 art pixels at two dots per pixel, feet at 34, 92.5:
+     five arm heights from low to high, then the same five with the head sunk for landing, then two at rest, breathing */
+  const HOSTS = ['a', 'b', 'c'].map(id => ({ id }));
+  const hostBox = document.getElementById('hosts');
+  for (const h of HOSTS) { h.el = document.createElement('div'); h.pic = document.createElement('i'); h.pic.style.backgroundImage = `url(hosts/${h.id}.png)`; h.el.append(h.pic); hostBox.append(h.el); }
+  // after the welcome they leave the way the visitors do: walk to the shore, hop in with a splash, and they are gone.
+  // All three go at once, and the subscription card comes up as they hit the water.
+  // seaSpot is where each one lands: just off the shore in front of them
+  const DIVE = ARCH0 + 8.9, /* four bars of cheering */ BOX = [240, 220], WALK = 1.1, HOP = .5;
+  const seaSpot = (it, n) => { if (!it.sea) it.sea = it.S.hosts.map(([hx, hy], k) => { const x = R(hx * 1.06); let y = hy; while (it.land[(it.cy + y + 1) * it.w + it.cx + x]) y++; return [x, y + 13]; }); return it.sea[n]; };
+  const drawHost = (h, n, x, y, age, it) => {
+    const [sx, sy] = seaSpot(it, n), wx = it.X + sx, wy = it.Y + sy; // the water's surface where they land
+    const far = Math.hypot(wx - x, wy - y), s = reduce ? (still ? -1 : 99) : iv() - DIVE;
+    const show = (reduce || age - .35 - n * .15 > 0) && s < WALK + HOP + .16;
+    if (h.on !== show) { h.on = show; h.el.style.transition = s > 0 ? 'none' : ''; h.el.style.opacity = show ? 1 : 0; }
+    if (!show) return;
+    if (h.px !== PX) { h.px = PX; let q = h.el.style; q.width = BOX[0] * PX + 'px'; q.height = BOX[1] * PX + 'px'; q = h.pic.style; q.width = 68 * PX + 'px'; q.height = 96 * PX + 'px'; q.backgroundSize = 816 * PX + 'px ' + 96 * PX + 'px'; h.f = -1; }
+    const big = since('home') < 3, k0 = (far - 16) / far;
+    let fx = x, fy = y, f = 10; // where the feet are
+    const shade = (X, Y, up) => { const w = R(11 - up * .3); g.fillStyle = 'rgba(40,45,20,.35)'; X = R(X); Y = R(Y); g.fillRect(X - w, Y - 1, w * 2 + 1, 2); g.fillRect(X - w + 2, Y - 2, w * 2 - 3, 4); };
+    if (s < 0) {
+      const p = (t * 1.3 + n * .24) % 1, air = p < .64, up = reduce || !air ? 0 : Math.sin(p / .64 * Math.PI) * (big ? 18 : 13);
+      f = reduce ? 2 : clamp(R(2 + Math.sin(t * (big ? 15 : 9) + n * 1.7) * 2), 0, 4) + (p > .66 && p < .9 ? 5 : 0); fy = y - up; h.wet = false; h.last = up; shade(x, y, up);
+    } else if (s < WALK) {
+      const k = s / WALK * k0, up = Math.abs(Math.sin(s * 9)) * 2.5 + (h.last || 0) * Math.max(0, 1 - s / .15); // finish the last jump, then walk
+      fx = x + (wx - x) * k; fy = y + (wy - y) * k; shade(fx, fy, up); fy -= up; f = (s * 7 | 0) % 2 ? 10 : 11;
+    } else {
+      // the same small hop as the visitors, arms up; then straight down through the surface
+      const q = Math.min(1, (s - WALK) / HOP), k = k0 + (1 - k0) * q, sink = Math.max(0, (s - WALK - HOP) / .16);
+      fx = x + (wx - x) * k; fy = y + (wy - y) * k - Math.sin(q * 3.1416) * 20 + sink * 97; f = 3;
+      if (sink > 0 && !h.wet) { h.wet = true; splash(wx, wy, 30); }
+    }
+    if (h.f !== f) { h.f = f; h.pic.style.backgroundPosition = -68 * f * PX + 'px 0'; }
+    // the box ends at the water's surface, so whatever goes below it is hidden
+    const bx = R(wx) - BOX[0] / 2, by = R(wy) + 1 - BOX[1], h2 = v => R(v * 2) / 2;
+    h.el.style.transform = `translate(${bx * PX}px,${by * PX}px)`;
+    h.pic.style.transform = `translate(${(h2(fx) - 34 - bx) * PX}px,${(h2(fy) - 92.5 - by) * PX}px)`;
   };
 
   /* ---------- drawing ---------- */
@@ -547,7 +618,47 @@ header,.me{transition:opacity .4s}
     g.drawImage(seaCv, -MX, -MY);
   };
   // shared music clock (124 BPM): kick on every beat, accent on the bar's 1, small hi-hat on the off-beat
-  const beat = t => { const b = t * 124 / 60, i = Math.floor(b), ph = b - i, bar = i % 4; return { kick: Math.exp(-ph * 7.5) * (bar === 0 ? 1 : bar === 2 ? .8 : .65), hat: ph > .5 ? Math.exp(-(ph - .5) * 14) * .25 : 0, beat: i, bar }; };
+  // the song: music/song.mp3 runs from where the bass comes in to the end of the first verse and chorus, LOOP seconds from bar to bar, then its own opening again so the join is silent
+  const song = (() => {
+    const LOOP = 97.7781, BAR = 20 / 9, IN = BAR, CHORUS = BAR * 4, // the first play skips a bar, so the chorus lands as Home comes up
+      btn = document.getElementById('snd'); let ac = null, src = null, vol = null, at0 = 0, want = true, busy = false;
+    try { want = localStorage.getItem('lith-sound') !== 'off'; } catch (e) {}
+    const show = () => btn.setAttribute('aria-pressed', !!src && want);
+    // the song is fetched and decoded while the page opens, so it starts the moment it may
+    const A = window.AudioContext || window.webkitAudioContext;
+    try { if (A) { ac = new A(); vol = ac.createGain(); vol.gain.value = 0; vol.connect(ac.destination); } } catch (e) { ac = null; }
+    let loading = null; const load = () => loading || (loading = fetch('music/song.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { loading = null; return null; }));
+    if (ac && want) load();
+    const play = (buf, from) => { if (src) src.stop(); src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = LOOP; src.connect(vol); at0 = ac.currentTime + .05; src.start(at0, from); };
+    const start = async () => {
+      want = true; if (!ac) return;
+      ac.resume().catch(() => {}); // has to happen inside the tap itself
+      if (!src && !busy) {
+        busy = true; const buf = await load(); busy = false;
+        if (buf) play(buf, IN);
+      }
+      if (src && want) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(.7, ac.currentTime, .03); } show();
+    };
+    const stop = () => { want = false; if (ac) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(0, ac.currentTime, .06); setTimeout(() => { if (!want) ac.suspend(); }, 350); } show(); };
+    btn.addEventListener('click', e => { e.stopPropagation(); if (src && want) stop(); else start(); try { localStorage.setItem('lith-sound', want ? 'on' : 'off'); } catch (e) {} });
+    // browsers allow sound only after a tap or a key, so the first one starts it unless it was turned off before
+    const first = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (e.target.closest && e.target.closest('#snd')) return off(); if (want) start(); off(); }, off = () => { removeEventListener('click', first, true); removeEventListener('keydown', first, true); };
+    addEventListener('click', first, true); addEventListener('keydown', first, true);
+    document.addEventListener('visibilitychange', () => { if (!ac || !want) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+    return { pos: () => src && want && ac.state === 'running' && ac.currentTime > at0 ? (ac.currentTime - at0) * 1.8 : null, // in beats: 108 a minute
+      sec: () => src && want && ac.state === 'running' ? Math.max(0, ac.currentTime - at0) : null, // since it was started
+      chorus: () => { if (src && want) play(src.buffer, CHORUS - .1); }, start, wanted: () => !!ac && want, free: () => ac.state === 'running' }
+  })();
+  // sound needs a tap, so the opening waits behind one: song and islands then start together. No wait where the browser
+  // lets sound play by itself, for a visitor who turned it off, or with reduced motion
+  let synced = false, held = 0; // while true, the opening follows the song's own clock
+  let gate = !reduce && song.wanted(); const gateBtn = document.getElementById('gate');
+  const go = () => { if (!gate || gateBtn.classList.contains('gone')) return; gateBtn.classList.add('gone'); Promise.race([song.start(), new Promise(r => setTimeout(r, 2500))]).then(() => { gate = false; synced = true; gateBtn.hidden = true; }); };
+  gateBtn.addEventListener('click', go);
+  if (gate) setTimeout(() => { if (song.free()) go(); else gateBtn.hidden = false; }, 300);
+  addEventListener('keydown', e => { if (gate && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
+  const beats = t => song.pos() ?? t * 124 / 60;
+  const beat = t => { const b = beats(t), i = Math.floor(b), ph = b - i, bar = i % 4; return { kick: Math.exp(-ph * 7.5) * (bar === 0 ? 1 : bar === 2 ? .8 : .65), hat: ph > .5 ? Math.exp(-(ph - .5) * 14) * .25 : 0, beat: i, bar }; };
   const since = id => t - (hype[id] ?? -99);
   const marker = () => kit('marker', () => Sp(9, 7, 4, 5).rect(1, 1, 7, 1, '#ffffff').rect(2, 2, 5, 1, '#ffffff').rect(3, 3, 3, 1, '#ffffff').rect(4, 4, 1, 1, '#ffffff').outline().done());
   // everything standing on an island is drawn lower by the water still over it, and cut at the point where it meets the surface
@@ -587,13 +698,26 @@ header,.me{transition:opacity .4s}
     if (!reduce && now > it.up + 1.5) { const p = along(it.S.leave, u * 23); if (p) { stand(0, c - 1, p[0], p[1], p[2] < 0, true); list.push({ y: p[1] + .1, f: () => put(kit('bag', bag), X + p[0] + (p[2] < 0 ? -5 : 6), Y + p[1] - 3) }); } if (it.sold !== c) { it.sold = c; emit(X + 8, Y - 6, 'shirt', 1, { sp: 34, g: 60, life: .9, spread: .5, c: [['#ffffff', CORAL, GOLD, '#2f6fd1', '#7fd6b0', '#ff9fb0'][((c % 6) + 6) % 6]] }); } }
     if (now > it.up) list.push({ y: 6.2, f: () => { g.save(); g.beginPath(); g.rect(X - 12, Y - 15, 40, 11); g.clip(); put(person(161, !reduce && u < .5 ? 'cheer' : 'stand', 0), X + 8, Y + 6 - R(Math.max(0, Math.sin(u * 6)) * (u < .5 ? 2 : 0))); g.restore(); } }); // the shopkeeper, behind the counter
   };
+  // life on Home once the welcome is over: each resident now and then walks to the house, goes in, and comes back out to the same spot.
+  // Returns null while they stand about as usual, else where they are: [x, y, heading, how far through the door, inside]
+  const DOOR = [-42, 8];
+  const resident = (p, n, now) => {
+    const u0 = now - DIVE - 1 - n * 4.7; if (reduce || u0 < 0) return null;
+    if (!p.way) { p.way = p.x > 0 ? [[p.x, p.y], [44, 21], [10, 24], [-20, 22], [-38, 13], DOOR] : p.x > -30 ? [[p.x, p.y], [-20, 22], [-38, 13], DOOR] : [[p.x, p.y], [-47, 16], DOOR]; p.back = [...p.way].reverse(); p.long = p.way.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p.way[i - 1][0], q[1] - p.way[i - 1][1]) : 0, 0); }
+    const go = p.long / 18, thru = .8, rest = 3 + hash(n, 31) * 4, out = 7 + hash(n, 32) * 9; let u = u0 % (2 * (go + thru) + rest + out);
+    if (u < go) return [...(along(p.way, u * 18) || [...DOOR, 1]), 0]; u -= go;
+    if (u < thru) return [...DOOR, 1, u / thru]; u -= thru;
+    if (u < rest) return [...DOOR, 1, 1, true]; u -= rest;
+    if (u < thru) return [...DOOR, 1, 1 - u / thru]; u -= thru;
+    if (u < go) return [...(along(p.back, u * 18) || [p.x, p.y, 1]), 0]; return null;
+  };
   const drawIsland = (it, X, Y) => {
     const B = reduce ? { kick: 0, hat: 0, beat: 0, bar: 1 } : beat(t), fr = reduce ? 0 : 1;
     const D = it.D || 0, now = iv(), Q = it.q ?? 1, rise = p => clamp((Q - p.from) / (1 - p.from), 0, 1), Y0 = Y;
     if (it.lanes && now > it.up) for (const [x, y, w] of it.lanes) for (let i = 0; i < w * clamp((now - it.up) / .7, 0, 1); i += 3) rect(R(x + i), R(y + Math.sin(t * 2 + i * .2) * .7 * fr), 2, 2, (i / 3) % 4 < 2 ? CORAL : '#fff8ee');
     if (D > 0) { if (Q > .1) riseLand(it, X, Y, Q); } else put(it.sp, X, Y);
     const list = it.props.map(p => ({ y: p.y, f: () => { const z = p.palm ? p.palm[1] : p.sp; if (p.k === 'pier') { if (rise(p) > 0) sunk(X, Y0 + p.y + p.dy, 0, 1, 0, () => { g.save(); g.beginPath(); g.rect(0, 0, cw, Y0 + p.y + p.dy + 26 * rise(p)); g.clip(); put(p.sp, X + p.x, Y0 + p.y + p.dy); g.restore(); }); return; } sunk(X + p.x, Y0 + p.y, D ? z.ay * (1 - rise(p)) : 0, z.ay, p.palm ? 4 : R(z.w * .34), s => { const Y = Y0 + s;
-      if (p.dance && !reduce) return put(groove(Math.floor(t * 124 / 60 * STEPS) % (STEPS * 4), since('home') < 4), X + p.x, Y + p.y);
+      if (p.dance && !reduce) return put(groove(Math.floor(beats(t) * STEPS) % (STEPS * 4), since('home') < 4), X + p.x, Y + p.y);
       if (p.palm) return put(p.palm[reduce ? 1 : [0, 1, 2, 1][((t * 1.7 + p.ph) | 0) % 4]], X + p.x, Y + p.y);
       if (p.k === 'chest' && since('gold') < 3) return put(kit('open', () => chestSp(true)), X + p.x, Y + p.y);
       put(p.sp, X + p.x, Y + p.y + p.dy);
@@ -605,10 +729,21 @@ header,.me{transition:opacity .4s}
         put(person(39, 'dance', B.beat % 2), X + p.x, Y + p.y - 11); put(kit('booth', booth), X + p.x, Y + p.y - 9);
       }
     }); } }));
-    [...it.folk, ...it.guests].forEach((p, n) => { const q = clamp((now - it.up - n * .045) / .2, 0, 1), hop = clamp((now - it.up - n * .045 - .2) / .22, 0, 1); if (q > 0) list.push({ y: p.y, f: () => {
+    let open = false, lit = false; const homes = it.id === 'home';
+    [...it.folk, ...it.guests].forEach((p, n) => {
+      const r = homes && n < it.folk.length ? resident(p, n, now) : null;
+      if (r) {
+        const [x, y, dx, k, inside] = r; if (inside) { lit = true; return; } if (k > 0 || Math.hypot(x - DOOR[0], y - DOOR[1]) < 9) open = true;
+        list.push({ y: k > 0 ? 6.3 : Math.max(6.3, y), f: () => {
+          if (k > 0) { g.save(); g.beginPath(); g.rect(X + DOOR[0] - 5, Y - 7, 10, 40); g.clip(); } // going in, they pass up behind the wall over the door
+          put(person(p.look, 'walk', ((t * 6 + n) | 0) % 2), X + x, Y + y - k * 17, dx < 0); if (k > 0) g.restore();
+        } }); return;
+      }
+      const q = clamp((now - it.up - n * .045) / .2, 0, 1), hop = clamp((now - it.up - n * .045 - .2) / .22, 0, 1); if (q > 0) list.push({ y: p.y, f: () => {
       let pose = p.pose, x = X + p.x, y = Y + p.y, f = 0, flip = false;
       if (reduce) { p.sx = p.x; p.sy = p.y; put(person(p.spec || p.look, pose, 0), x, y); if (p.me) put(marker(), x, y - 23); return; }
-      if (pose === 'walk') { const a = t * .45 + p.look, amp = p.spec ? 4 : 9; x += Math.sin(a) * amp; flip = Math.cos(a) < 0; f = ((t * 5 + p.look) | 0) % 2; if (since(it.id) < 3) { pose = 'cheer'; } }
+      if (pose === 'walk' && homes && !p.spec && now > DIVE + .8) pose = since(it.id) < 3 ? 'cheer' : 'stand'; // residents wait for their next turn at the house
+      else if (pose === 'walk') { const a = t * .45 + p.look, amp = p.spec ? 4 : 9 * (homes ? clamp(1 - (now - DIVE) / .8, 0, 1) : 1); x += Math.sin(a) * amp; flip = Math.cos(a) < 0; f = ((t * 5 + p.look) | 0) % 2; if (since(it.id) < 3) { pose = 'cheer'; } }
       else if (pose === 'dance') { y -= R(B.kick * (3 + 5 * Math.exp(-Math.max(0, since('music')) * .9))); f = (B.beat + R(p.look)) % 2; }
       else if (pose === 'cheer') { const j = Math.max(0, Math.sin(t * 5 + p.look * 1.3)); f = j > .3 ? 1 : 0; y -= R(j * (since(it.id) < 3 ? 6 : 2)); }
       else f = ((t * 1.3 + p.look * .7) | 0) % 2;
@@ -618,6 +753,10 @@ header,.me{transition:opacity .4s}
       put(person(p.spec || p.look, pose, f), x, y, flip); p.sx = x - X; p.sy = y - Y;
       if (p.me) put(marker(), x, y - 23 + R(Math.sin(t * 4)));
     } }); });
+    if (homes && (open || lit)) list.push({ y: 6.1, f: () => { // the door opens for them, and the windows light up while someone is in
+      const hx = X - 63, hy = Y - 30; if (open) { rect(hx + 17, hy + 23, 8, 13, '#3a2430'); rect(hx + 18, hy + 25, 6, 11, '#ffd98a'); rect(hx + 25, hy + 24, 2, 12, '#1c5fa8'); }
+      if (lit) for (const x of [9, 28]) { rect(hx + x, hy + 25, 3, 5, '#ffd36b'); rect(hx + x + 4, hy + 25, 2, 5, '#ffd36b'); }
+    } });
     if (it.slots.length) drawQueue(it, X, Y, now, list);
     for (const w of it.walkers || []) list.push({ y: w.ry, f: () => { put(person(w.spec, 'walk', reduce ? 0 : ((t * 7) | 0) % 2), X + w.rx, Y + w.ry, w.dx < 0); if (w.me) put(marker(), X + w.rx, Y + w.ry - 23 + R(Math.sin(t * 4))); } });
     if (it.S.fire && now > it.up) list.push({ y: it.S.fire[1], f: () => {
@@ -626,6 +765,7 @@ header,.me{transition:opacity .4s}
       for (let i = -4; i <= 4; i++) { const h = Math.max(1, R((9 - Math.abs(i) * 1.8) * (.65 + hash(i, q) * .55))); rect(x + i, y - 2 - h, 1, h, CORAL); if (h > 3) rect(x + i, y - 2 - R(h * .6), 1, R(h * .6), GOLD); if (h > 6) rect(x + i, y - 5, 1, 3, '#fff6c8'); }
       for (let i = 0; i < 3; i++) { const a = (t * .6 + i / 3) % 1; px(x + Math.sin(a * 7 + i * 2) * 4, y - 10 - a * 16, a > .6 ? CORALD : GOLD); }
     } });
+    if (it.S.hosts) HOSTS.forEach((h, n) => { const [hx, hy] = it.S.hosts[n]; list.push({ y: hy, f: () => drawHost(h, n, X + hx, Y + hy, now - it.up, it) }); });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   };
   const drawSub = it => {
@@ -682,7 +822,7 @@ header,.me{transition:opacity .4s}
   // daily bonus: one card on the first visit of each day. Seven days make a round, and a missed day doesn't reset it
   const GIFTS = [10, 10, 15, 15, 20, 20, 50], dayKey = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
   let bonus = { day: '', n: 0 }; try { const b = JSON.parse(localStorage.getItem('lith-bonus') || 'null'); if (b && typeof b.day === 'string' && Number.isInteger(b.n) && b.n >= 0) bonus = b; } catch (e) {}
-  let bonusDue = bonus.day !== dayKey();
+  let bonusDue = bonus.day !== dayKey(), offered = false, closedAt = -9; // offered: the subscription card has had its turn
   document.addEventListener('visibilitychange', () => { if (!document.hidden && bonus.day !== dayKey()) bonusDue = true; });
   const collect = () => {
     if (bonus.day === dayKey()) return; const n = GIFTS[bonus.n % 7], from = coins; bonus = { day: dayKey(), n: bonus.n + 1 }; bonusDue = false; coins += n;
@@ -753,12 +893,12 @@ header,.me{transition:opacity .4s}
     if (fired < 1 && now > ARCH0) { fired = 1; hype.home = t; }
     if (fired < 2 && now > ARCH0 + 1) { fired = 2; fv.classList.remove('intro'); const h = isles.find(i => i.id === 'home'); if (now < ARCH1) emit(h.X, h.Y - 100, 'confetti', 70, { sp: 70, g: 70, life: 1.9, spread: 3, w: 220, c: [CORAL, GOLD, '#ffffff', '#7fd6b0', '#ff9fb0', '#a98be8'] }); }
   };
-  if (reduce) { fv.classList.remove('intro'); setTimeout(() => { still = false; frame(last); if (bonusDue && panel.hidden) { bonusDue = false; open('bonus'); } }, 5000); }
+  if (reduce) { fv.classList.remove('intro'); setTimeout(() => { still = false; frame(last); if (panel.hidden) { offered = true; open('sub', true); } }, 5000); }
 
   /* ---------- frame ---------- */
   let last = performance.now();
   const frame = now => {
-    const dt = clamp((now - last) / 1000, 0, .05); last = now; if (!reduce) t += dt;
+    const dt = clamp((now - last) / 1000, 0, .05); last = now; if (!reduce) t += dt; if (gate) introT = t; else if (synced) { const q = song.sec(); if (q === null) { introT = Math.min(introT + dt, t); if ((held += dt) > 1.5 || !song.wanted()) synced = false; } else if (q > ARCH0 + 1) synced = false; else introT = t - q; }
     drawSea(t);
     const B = beat(t), music = isles.find(i => i.id === 'music');
     // only the music island pumps to the beat; its ripples follow the shoreline
@@ -791,7 +931,8 @@ header,.me{transition:opacity .4s}
     draws.sort((a, b) => a.y - b.y).forEach(d => d.f());
     drawArch(now2);
     for (const b of gulls) { if (!reduce) { b.x += b.v * dt; if (b.x > cw + MX + 10) { b.x = -MX - 10; b.y = ch * (.06 + Math.random() * .75); } } drawGull(b); }
-    if (bonusDue && !document.hidden && panel.hidden && menu.hidden && !cam && !trips.size && now2 > ARCH1 + 2.7) { bonusDue = false; open('bonus'); }
+    if (!offered && !document.hidden && panel.hidden && menu.hidden && !cam && now2 > DIVE + WALK + HOP + .1) { offered = true; open('sub', true); }
+    if (bonusDue && offered && t - closedAt > 1.5 && !document.hidden && panel.hidden && menu.hidden && !cam && !trips.size && now2 > DIVE + 5.4) { bonusDue = false; open('bonus'); }
     drawTags(); drawTaps(); drawParts(dt);
     if (!reduce) requestAnimationFrame(frame);
   };
@@ -969,9 +1110,9 @@ header,.me{transition:opacity .4s}
   /* ---------- camera + interaction ---------- */
   // the island always comes to the middle of the screen, with its card at the upper right.
   // Big islands zoom in a little less so the card doesn't cover them; on phones the card sits just above the island
-  const cardAt = (x, y) => { panel.style.left = R(x) + 'px'; panel.style.top = R(y) + 'px'; };
+  const cardAt = (x, y) => { y = Math.max(10, Math.min(y, fv.clientHeight - panel.offsetHeight - 10)); panel.style.left = R(x) + 'px'; panel.style.top = R(y) + 'px'; };
   // on phones the bubble sits right above the highest thing on the island (these points), with only a small tail
-  const TOPS = { home: [20, -72], merch: [-6, -50], gold: [22, -38], music: [1, -67], chat: [22, -66], swim: [8, -62], ocean: [0, -36] };
+  const TOPS = { home: [20, -83], merch: [-6, -50], gold: [22, -38], music: [1, -67], chat: [22, -66], swim: [8, -62], ocean: [0, -36] };
   const SPEAKS = { home: [76, 1], merch: [58, -5], gold: [28, -6], music: [58, -20], chat: [62, -5], swim: [44, -10], ocean: [22, -24] };
   // room taken by a notch or the home bar
   const inset = () => { const c = getComputedStyle(document.querySelector('header')), base = parseFloat(c.paddingBottom); return { t: parseFloat(c.paddingTop) - base, l: parseFloat(c.paddingLeft) - base, r: parseFloat(c.paddingRight) - base }; };
@@ -1002,7 +1143,7 @@ header,.me{transition:opacity .4s}
     const go = (x, y, z) => { const p = PX * z; x = clamp(x, vw - (cw + MX) * p, MX * p); y = clamp(y, vh - (ch + MY) * p, MY * p); world.style.transform = `translate(${x}px,${y}px) scale(${z})`; view = [-x / p, -y / p, (vw - x) / p, (vh - y) / p]; };
     if (cam && cam.it) { const c = frameOn(cam.it, W, H); go(c.x, c.y, c.z); cardAt(c.left, c.top); tailTo(c, W, H); return; }
     tail.style.display = 'none'; panel.style.transformOrigin = '50% 60%';
-    if (shown === 'bonus' || shown === 'avatar') cardAt((vw - W) / 2, (vh - H) / 2); else if (vw < 820) cardAt((vw - W) / 2, vh - H - 10); else { const m = meBtn.getBoundingClientRect(), f = fv.getBoundingClientRect(); cardAt(m.left - f.left - W - 14, Math.max(76, Math.min(vh - H - 14, m.bottom - f.top - H))); }
+    if (shown === 'bonus' || shown === 'avatar' || shown === 'sub') cardAt((vw - W) / 2, (vh - H) / 2); else if (vw < 820) cardAt((vw - W) / 2, vh - H - 10); else { const m = meBtn.getBoundingClientRect(), f = fv.getBoundingClientRect(); cardAt(m.left - f.left - W - 14, Math.max(76, Math.min(vh - H - 14, m.bottom - f.top - H))); }
     if (cam) go(vw / 2 - cam[0] * PX * 1.6, vh / 2 - cam[1] * PX * 1.6, 1.6); else { if (world.style.transform) shut = t; world.style.transform = ''; view = [0, 0, cw, ch]; }
   };
   const where = e => { const r = world.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cw, (e.clientY - r.top) / r.height * ch]; };
@@ -1017,8 +1158,8 @@ header,.me{transition:opacity .4s}
   let opening = 0, shown = null, kb = false;
   cv.addEventListener('pointermove', e => { hover = e.pointerType === 'mouse' ? pick(where(e)) : null; cv.style.cursor = hover ? 'pointer' : ''; });
   cv.addEventListener('pointerleave', () => hover = null);
-  cv.addEventListener('click', e => { if (iv() < ARCH0 - .1) { introT = t - ARCH0 + .1; return; } const p = where(e), id = pick(p); if (!id) return tapWorld(...p); clearTimeout(opening); if (id === 'avatar') return open(id); if (PLACES.some(q => q[0] === id)) swimTo(id); gimmick(id); if (reduce) open(id); else opening = setTimeout(() => open(id), 750); });
-  labels.addEventListener('click', e => { const b = e.target.closest('.lab'); if (b) { if (iv() < ARCH1) introT = t - ARCH1 - 9; gimmick(b.dataset.id); open(b.dataset.id); } });
+  cv.addEventListener('click', e => { if (iv() < ARCH0 - .1) { if (synced) song.chorus(); synced = false; introT = t - ARCH0 + .1; return; } const p = where(e), id = pick(p); if (!id) return tapWorld(...p); clearTimeout(opening); if (id === 'avatar') return open(id); if (PLACES.some(q => q[0] === id)) swimTo(id); gimmick(id); if (reduce) open(id); else opening = setTimeout(() => open(id), 750); });
+  labels.addEventListener('click', e => { const b = e.target.closest('.lab'); if (b) { if (iv() < ARCH1) { synced = false; introT = t - ARCH1 - 9; } gimmick(b.dataset.id); open(b.dataset.id); } });
 
   /* ---------- menu: every entry flies the camera to its island ---------- */
   const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
@@ -1028,7 +1169,7 @@ header,.me{transition:opacity .4s}
   }
   const setMenu = on => { menu.hidden = !on; menuBtn.setAttribute('aria-expanded', on); menuBtn.setAttribute('aria-label', on ? 'Close menu' : 'Menu'); if (on) for (const b of menu.children) b.setAttribute('aria-current', !panel.hidden && b.dataset.id === shown); };
   menuBtn.addEventListener('click', () => { setMenu(menu.hidden); if (!menu.hidden && kb) menu.firstElementChild.focus({ preventScroll: true }); });
-  menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (iv() < ARCH1) introT = t - ARCH1 - 9; clearTimeout(opening); setMenu(false); open(b.dataset.id); setTimeout(() => { if (shown === b.dataset.id && !panel.hidden) gimmick(b.dataset.id); }, reduce ? 0 : 700); });
+  menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (iv() < ARCH1) { synced = false; introT = t - ARCH1 - 9; } clearTimeout(opening); setMenu(false); open(b.dataset.id); setTimeout(() => { if (shown === b.dataset.id && !panel.hidden) gimmick(b.dataset.id); }, reduce ? 0 : 700); });
   addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.stopImmediatePropagation(); setMenu(false); menuBtn.focus(); } });
 
@@ -1045,18 +1186,19 @@ header,.me{transition:opacity .4s}
     gold: () => `<span class="tag">Go to the gold!</span><h2>Treasure chest</h2><p>One chest is hidden every month. Find it first and the free merch inside is yours.</p><ul><li>1 chest each month</li><li>First to find it wins</li><li>Prize: free merch</li></ul>`,
     swim: () => `<span class="tag">Charity: drowning prevention</span><h2>Swim camp</h2><p>Swim lessons for kids, so more children can enjoy the water safely.</p>`,
     chat: () => `<span class="tag">People can talk</span><h2>Chat group</h2><p>Sit by the fire and talk with other fans and the team, share what you are listening to and plan the next treasure hunt.</p><button class="cta" type="button" data-open="sub">Join with a subscription</button>`,
-    music: () => `<span class="tag">Who gets it first?</span><h2>New music</h2><p>The next release drops in</p><div class="count" id="count"></div><p class="note">Subscribers hear it early. The release date shown here is a sample.</p>`,
+    music: () => `<span class="tag">Who gets it first?</span><h2>New music</h2><p>The next release drops in</p><div class="count" id="count"></div><p class="note">Subscribers hear it early. The release date shown here is a sample.</p><a class="cta" href="https://linktr.ee/triiipss" target="_blank" rel="noopener">Listen to TRiiiPSS</a>`,
     ocean: () => `<span class="tag">Charity: the ocean</span><h2>Ocean charity</h2><p>Part of every subscription goes to the sea around our islands.</p><ul><li>Cleaning trash from the ocean</li><li>Growing more coral</li><li>Saving ocean animals</li><li>Fresh water to the world</li></ul>`,
     bonus: () => { const k = bonus.n % 7; return `<span class="tag">Day ${k + 1} of 7</span><h2>Daily bonus</h2><p>Come back tomorrow for more coins.</p><ol class="days">${GIFTS.map((n, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"><small>${i + 1}</small><i aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ol><button class="cta" type="button" id="bonusGo">Collect ${GIFTS[k]} coins</button>`; },
     avatar: () => editorHTML(),
-    sub: () => `<span class="tag">Monthly subscription</span><h2>Become an islander</h2><div class="price">$1<small> / month</small></div><ul><li>Early music</li><li>Unreleased snippets</li><li>Lives</li><li>Create your own avatar</li></ul><button class="cta" type="button" id="join">Subscribe for $1/month</button><p class="note" id="joinNote" hidden>Sign-up isn't connected yet. This page is a design preview.</p>`
+    sub: () => `<div class="two"><div><span class="tag">Monthly subscription</span><h2>Become an islander</h2><div class="price">¥100<small> / month</small></div><ul><li>Early music</li><li>Unreleased snippets</li><li>Lives</li><li>Create your own avatar</li></ul></div><div><button class="cta" type="button" data-soon>Subscribe for ¥100/month</button><button class="ghost wide" type="button" data-soon>Sign in</button><p class="note" id="joinNote" role="status" hidden>Subscriptions and sign-in aren't open yet. Nothing was charged.</p><button class="ghost plain" type="button" id="later">Maybe later</button></div></div>`
   };
   const panel = document.getElementById('panel'), body = document.getElementById('pbody');
   let lastFocus = null;
   const tickPanel = () => { const el = document.getElementById('count'); if (!el) return; const [d, h, mi, se] = left(); el.innerHTML = [[d, 'days'], [pad(h), 'hours'], [pad(mi), 'min'], [pad(se), 'sec']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(''); };
   addEventListener('keydown', () => kb = true); addEventListener('pointerdown', () => kb = false);
-  const open = id => {
-    const wasHidden = panel.hidden; lastFocus = document.activeElement; body.innerHTML = content[id](); panel.classList.toggle('big', id === 'avatar'); panel.classList.toggle('mid', id === 'bonus'); fv.classList.add('reading'); panel.hidden = false; panel.scrollTop = 0; tickPanel(); shown = id; draft = null; if (id === 'avatar') initEditor(); else if (PLACES.some(q => q[0] === id)) { here = id; swimTo(id); }
+  const scrim = document.getElementById('scrim'); scrim.addEventListener('click', () => close());
+  const open = (id, modal = false) => {
+    scrim.hidden = !modal; const wasHidden = panel.hidden; lastFocus = document.activeElement; body.innerHTML = content[id](); panel.classList.toggle('big', id === 'avatar'); panel.classList.toggle('sell', modal); panel.classList.toggle('mid', id === 'bonus' || modal); fv.classList.add('reading'); panel.hidden = false; panel.scrollTop = 0; tickPanel(); shown = id; draft = null; if (id === 'avatar') initEditor(); else if (PLACES.some(q => q[0] === id)) { here = id; swimTo(id); }
     const stay = id !== 'avatar' && !wasHidden && cam && cam.it, it = isles.find(i => i.id === id) || (stay ? cam.it : null);
     cam = it ? Object.assign([it.X, it.Y - 12], { it }) : null; applyCam();
     // it pops out of the speaker's mouth once the camera has arrived
@@ -1064,9 +1206,9 @@ header,.me{transition:opacity .4s}
     labels.classList.toggle('zoom', !!it); for (const l of labs) l.b.classList.toggle('focus', l.it.id === id);
     if (kb) document.getElementById('close').focus({ preventScroll: true });
   };
-  const close = () => { panel.hidden = true; fv.classList.remove('reading'); tail.style.display = 'none'; cam = null; applyCam(); labels.classList.remove('zoom'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); };
+  const close = () => { if (shown === 'sub') { offered = true; closedAt = t; if (reduce && bonusDue) setTimeout(() => { if (panel.hidden && bonusDue) { bonusDue = false; open('bonus'); } }, 400); } scrim.hidden = true; panel.hidden = true; fv.classList.remove('reading'); tail.style.display = 'none'; cam = null; applyCam(); labels.classList.remove('zoom'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); };
   document.getElementById('close').addEventListener('click', close);
-  panel.addEventListener('click', e => { if (e.target.dataset.open) open(e.target.dataset.open); if (e.target.id === 'join') { document.getElementById('joinNote').hidden = false; applyCam(); } });
+  panel.addEventListener('click', e => { if (e.target.dataset.open) open(e.target.dataset.open); if (e.target.dataset.soon !== undefined) { document.getElementById('joinNote').hidden = false; applyCam(); } if (e.target.id === 'later') close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
   setInterval(() => { tickLabel(); if (!panel.hidden) tickPanel(); }, 1000);
 
