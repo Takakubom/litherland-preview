@@ -970,27 +970,29 @@ header,.me{transition:opacity .4s}
   // the island always comes to the middle of the screen, with its card at the upper right.
   // Big islands zoom in a little less so the card doesn't cover them; on phones the card sits just above the island
   const cardAt = (x, y) => { panel.style.left = R(x) + 'px'; panel.style.top = R(y) + 'px'; };
+  // on phones the bubble sits right above the highest thing on the island (these points), with only a small tail
+  const TOPS = { home: [20, -72], merch: [-6, -50], gold: [22, -38], music: [1, -67], chat: [22, -66], swim: [8, -62], ocean: [0, -36] };
   const SPEAKS = { home: [76, 1], merch: [58, -5], gold: [28, -6], music: [58, -20], chat: [62, -5], swim: [44, -10], ocean: [22, -24] };
   // room taken by a notch or the home bar
   const inset = () => { const c = getComputedStyle(document.querySelector('header')), base = parseFloat(c.paddingBottom); return { t: parseFloat(c.paddingTop) - base, l: parseFloat(c.paddingLeft) - base, r: parseFloat(c.paddingRight) - base }; };
   const frameOn = (it, W, H) => {
     const ins = inset(); if (FLAT.matches) { // sideways: the card stands at the right and the island comes up beside it, the speaker facing the card
-      const vw = fv.clientWidth, vh = fv.clientHeight, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, [ox, oy] = SPEAKS[it.id], left = vw - W - 12 - ins.r, room = left - 22 - ins.l;
-      const z = clamp(Math.min(room / (2 * hw * PX), (vh - 16) / ((up + dn) * PX)), 1, 1.6), p = PX * z, X = Math.max(ins.l + room - hw * p, ins.l + room / 2), Y = vh / 2 + (up - dn) / 2 * p, top = clamp(Y + oy * p - H * .5, 58 + ins.t, Math.max(58 + ins.t, vh - H - 10));
-      return { z, p, left, top, side: true, tip: [X + ox * p, Y + oy * p], x: X - it.X * p, y: Y - it.Y * p };
+      const vw = fv.clientWidth, vh = fv.clientHeight, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, left = vw - W - 12 - ins.r, room = left - 22 - ins.l;
+      const z = clamp(Math.min(room / (2 * hw * PX), (vh - 16) / ((up + dn) * PX)), 1, 1.6), p = PX * z, X = Math.max(ins.l + room - hw * p, ins.l + room / 2), Y = vh / 2 + (up - dn) / 2 * p, top = clamp(Y - H * .55, 58 + ins.t, Math.max(58 + ins.t, vh - H - 10));
+      return { z, p, left, top, side: true, tip: [left - 17, clamp(Y, top + 30, top + H - 30)], x: X - it.X * p, y: Y - it.Y * p };
     }
-    const vw = fv.clientWidth, vh = fv.clientHeight, tall = vw < 820 || vh > vw, edge = vw < 820 ? 10 : 24, top0 = (vw < 600 ? 66 : 84) + ins.t, hw = it.rx + 4, up = it.tall, dn = it.ry + 8, [ox, oy] = SPEAKS[it.id];
-    const z = tall ? clamp(Math.min((vw / 2 - 6) / (hw * PX), (vh - top0 - H - 14 - edge) / ((up + dn) * PX)), 1.1, 1.6) : clamp((vw / 2 - edge - W + hw * PX * .4) / (.85 * hw * PX), 1.25, 1.6);
+    const vw = fv.clientWidth, vh = fv.clientHeight, tall = vw < 820 || vh > vw, edge = vw < 820 ? 10 : 24, top0 = (vw < 600 ? 66 : 84) + ins.t, hw = it.rx + 4, [ox, oy] = tall ? TOPS[it.id] : SPEAKS[it.id], up = tall ? -oy : it.tall, dn = it.ry + 8;
+    const z = tall ? clamp(Math.min((vw / 2 - 6) / (hw * PX), (vh - top0 - H - 20 - edge) / ((up + dn) * PX)), .95, 1.6) : clamp((vw / 2 - edge - W + hw * PX * .4) / (.85 * hw * PX), 1.25, 1.6);
     // the card is a speech bubble: its lower edge floats just above whoever is talking. The island moves down a little if the bubble needs the height
-    const p = PX * z, h = (up + dn) * p, stem = tall ? clamp(Math.min(90, (up + oy) * p + 8), 36, Math.max(36, vh - edge - top0 - H - (dn - oy) * p)) : 34, sayY = vh / 2 + ((up - dn) / 2 + oy) * p, down = clamp(top0 + H + stem - sayY, 0, Math.max(0, vh - edge - vh / 2 - h / 2, vh - 70 - sayY)), cy = vh / 2 + down, tip = [vw / 2 + ox * p, sayY + down];
-    const left = clamp(tall ? tip[0] - W * .6 : tip[0] + 10, edge, vw - W - edge), top = Math.max(top0, tip[1] - stem - H);
-    return { z, p, left, top, tip, x: vw / 2 - it.X * p, y: cy + (up - dn) / 2 * p - it.Y * p };
+    const p = PX * z, h = (up + dn) * p, stem = tall ? 20 : 34, sayY = vh / 2 + ((up - dn) / 2 + oy) * p, down = clamp(top0 + H + stem - sayY, 0, Math.max(0, vh - edge - vh / 2 - h / 2, vh - 70 - sayY)), cy = vh / 2 + down, tip = [vw / 2 + ox * p, sayY + down];
+    const left = clamp(tall ? (vw - W) / 2 : tip[0] + 10, edge, vw - W - edge), top = Math.max(top0, tip[1] - stem - H);
+    return { z, p, left, top, tip, small: tall, x: vw / 2 - it.X * p, y: cy + (up - dn) / 2 * p - it.Y * p };
   };
   // the bubble's tail runs from the card's lower edge to the speaker
   const tail = document.getElementById('tail'), tailTo = (c, W, H) => {
-    if (c.side) { const [x, y] = c.tip, b = c.left + 2, m = clamp(y - 12, c.top + 30, c.top + H - 30), d = x - b; tail.style.display = d < -8 && !panel.hidden ? 'block' : 'none';
-      tail.firstElementChild.setAttribute('d', `M${b} ${m - 13}C${b + d * .4} ${m - 11} ${b + d * .75} ${y + (m - y) * .4 - 3} ${x} ${y}C${b + d * .7} ${y + (m - y) * .5 + 5} ${b + d * .4} ${m + 12} ${b} ${m + 13}Z`);
-      panel.style.transformOrigin = `${x - c.left}px ${y - c.top}px`; tail.style.transformOrigin = `${x}px ${y}px`; return; }
+    const small = (x, y, d) => { tail.style.display = panel.hidden ? 'none' : 'block'; tail.firstElementChild.setAttribute('d', d); panel.style.transformOrigin = `${x - c.left}px ${y - c.top}px`; tail.style.transformOrigin = `${x}px ${y}px`; };
+    if (c.side) { const x = c.left + 1, y = c.tip[1]; return small(x - 15, y, `M${x} ${y - 14}L${x - 12.5} ${y - 3}Q${x - 16} ${y} ${x - 12.5} ${y + 3}L${x} ${y + 14}Z`); }
+    if (c.small) { const y = c.top + H - 1, x = clamp(c.tip[0], c.left + 34, c.left + W - 34); return small(x, y + 15, `M${x - 14} ${y}L${x - 3} ${y + 12.5}Q${x} ${y + 16} ${x + 3} ${y + 12.5}L${x + 14} ${y}Z`); }
     const [x, y] = c.tip, b = c.top + H - 2, m = clamp(x + (c.left > x ? 40 : 6), c.left + 34, c.left + W - 34), d = y - b; tail.style.display = d > 8 && !panel.hidden ? 'block' : 'none';
     tail.firstElementChild.setAttribute('d', `M${m - 15} ${b}C${m - 13} ${b + d * .45} ${x + (m - x) * .28 - 3} ${b + d * .8} ${x} ${y}C${x + (m - x) * .5 + 7} ${b + d * .72} ${m + 13} ${b + d * .4} ${m + 15} ${b}Z`);
     panel.style.transformOrigin = `${x - c.left}px ${y - c.top}px`; tail.style.transformOrigin = `${x}px ${y}px`;
