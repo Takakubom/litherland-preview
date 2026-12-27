@@ -28,6 +28,10 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .hosts{position:absolute;inset:0;pointer-events:none}
 .hosts div{position:absolute;left:0;top:0;overflow:hidden;opacity:0;transition:opacity .2s;will-change:transform}
 .hosts i{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;will-change:transform}
+.say{position:absolute;left:0;top:0;margin:0;width:max-content;max-width:230px;padding:7px 11px 8px;background:#fff;color:#16181d;font:19px/1.15 "Jersey 15","DotGothic16",sans-serif;text-align:center;pointer-events:none;transform-origin:50% 100%;will-change:transform;box-shadow:0 0 0 3px #13264a}
+.say[hidden]{display:none}
+.say::before,.say::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));translate:-50% 0;border:solid transparent;border-bottom:0}
+.say::before{top:calc(100% + 3px);border-width:9px;border-top-color:#13264a}.say::after{top:calc(100% - 1px);border-width:7px;border-top-color:#fff}
 .labels,.tags{position:absolute;inset:0;pointer-events:none}
 .tags{font:20px/1 "Jersey 15","DotGothic16",sans-serif}
 .tags.near{font-size:13px}
@@ -202,6 +206,7 @@ header,.me{transition:opacity .4s}
 @media(max-width:340px){.th{width:31px}.th canvas{width:29px;height:29px}.sw{width:24px}.sw i{width:19px;height:19px}.panel{padding-left:14px;padding-right:14px}}
 /* tablets (a big touch screen): larger cards, menu, buttons and words, to suit the size of the picture */
 @media(pointer:coarse) and (min-width:700px) and (min-height:600px){
+  .say{font-size:26px;max-width:320px;padding:10px 15px 11px}
   .gate{font-size:44px}.burger,.snd{width:60px;height:60px}.burger i,.burger i::before,.burger i::after{width:23px}
   .menu{width:290px;top:calc(96px + var(--st));font-size:26px;padding:8px}.menu button{min-height:58px;gap:14px}.menu canvas{width:44px;height:44px}
   .panel{width:420px;padding:24px 24px 22px;font-size:23px;border-radius:18px}.panel h2{font-size:36px}.panel .tag,.note{font-size:20px}
@@ -219,6 +224,7 @@ header,.me{transition:opacity .4s}
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="hosts" id="hosts" aria-hidden="true"></div>
     <div class="tags" id="tags" aria-hidden="true"></div>
+    <p class="say" id="say" role="status" hidden></p>
     <div class="labels" id="labels"></div>
   </div>
   <header>
@@ -707,7 +713,7 @@ header,.me{transition:opacity .4s}
     const stand = (i, who, x, y, flip, step, extra) => { const q = clamp((now - it.up - i * .045) / .2, 0, 1); if (q <= 0) return; list.push({ y, f: () => {
       let pose = step ? 'walk' : 'stand', f = step ? ((t * 8) | 0) % 2 : 0, dy = 0; if (!reduce && wave < 3.2) { const w = wave * 7 - i * .55; if (w > 0 && w < 9.4) { dy = -R(Math.max(0, Math.sin(w)) * 6); pose = 'cheer'; f = dy < -2 ? 1 : 0; } } // tapped: a wave runs down the line
       if (q < 1) { g.save(); g.beginPath(); g.rect(-MX, -MY, cw + MX * 2, Y + y + 1 + MY); g.clip(); put(person(buyer(who), 'cheer', 1), X + x, Y + y + R((1 - q) * 17)); g.restore(); return; }
-      if (extra) extra(); put(person(buyer(who), pose, f), X + x, Y + y + dy, flip);
+      if (extra) extra(); put(person(buyer(who), pose, f), X + x, Y + y + dy - hopOf('q' + who), flip); note1('q' + who, it, x, y, 'merch');
     } }); };
     for (let i = 0; i < n - 1; i++) { const k = clamp((u - .5 - i * .25) / .6, 0, 1), p = along(it.S.queue, (i + 1 - ease(k)) * 13) || it.slots[i]; stand(i, c + i, p[0], p[1], p[2] < 0, k > 0 && k < 1); }
     { const i = n - 1, q = reduce || now < it.up + 1.5 ? null : along(it.S.come, (u - .4) * 26), p = q || it.slots[i]; if (reduce || u > .4) stand(i, c + i, p[0], p[1], p[2] < 0, !!q); } // the newcomer
@@ -726,6 +732,39 @@ header,.me{transition:opacity .4s}
     if (u < rest) return [...DOOR, 1, 1, true]; u -= rest;
     if (u < thru) return [...DOOR, 1, 1 - u / thru]; u -= thru;
     if (u < go) return [...(along(p.back, u * 18) || [p.x, p.y, 1]), 0]; return null;
+  };
+  // tap a person and they say something. Everyone notes where they were drawn; x, y are the feet, from the island's centre (or on the map, at sea)
+  let crowd = []; const sayBox = document.getElementById('say'); let talk = null; const lastSaid = new Map();
+  const note1 = (id, it, x, y, kind, h = 18) => crowd.push({ id, it, x, y, kind, h });
+  const spotOf = c => { if (!c.it) return [c.x, c.y]; const k = c.it.sc || 1, pv = c.it.ry * .6; return [c.it.X + c.x * k, c.it.Y + (c.it.bob || 0) + pv + (c.y - pv) * k]; };
+  const hopOf = id => talk && talk.id === id && !reduce ? R(Math.max(0, Math.sin(Math.min(1, (t - talk.t) / .36) * 3.1416)) * 6) : 0;
+  const LINES = {
+    home: ['Welcome to our world!', 'I live in that little house.', 'Did you see that dive?', 'The sea is warm today.', 'Have you made your avatar yet?', 'Nice day for a swim!', 'I never want to leave.', 'Try the music island!'],
+    music: ['Turn it up!', 'I love this part!', 'Dance with me!', 'My feet won\u2019t stop!', 'One more song!', 'Best seat on the island!'],
+    chat: ['Come sit by the fire.', 'Who brought marshmallows?', 'What are you listening to?', 'Stay a while!', 'I know a good ghost story\u2026', 'Any news on the next song?'],
+    merch: ['I\u2019m next in line!', 'Does it come in blue?', 'I want one of each!', 'Worth the wait.', 'Which one suits me?'],
+    gold: ['X marks the spot!', 'I\u2019m sure it\u2019s here\u2026', 'Shiny!', 'Have you found it yet?'],
+    swim: ['Race you to the rope!', 'Lessons start here!', 'Don\u2019t forget sunscreen!', 'I can float now!'],
+    sea: ['Come on in!', 'Just one more lap!', 'Was that a shark?', 'The water\u2019s lovely!', 'Splash!'],
+    boat: ['Row, row, row!', 'Which way to the shore?'],
+    guest: ['Hi!', 'Hello!', 'Hey there!', 'Nice to see you!'] // another visitor's avatar only ever says hello
+  };
+  const who = ([x, y]) => {
+    const z = fv.clientWidth / ((view[2] - view[0]) * PX || fv.clientWidth), rx = Math.max(5.5, 10 / (PX * z)); let best = null, bd = 1e9; // never a smaller target than a fingertip needs
+    for (const c of crowd) { const [cx, cy] = spotOf(c), dx = Math.abs(x - cx), dy = y - cy; if (dx > rx || dy > 3 || dy < -c.h - 3) continue; const d = dx + Math.abs(dy + c.h / 2) * .4; if (d <= bd) { bd = d; best = c; } }
+    return best;
+  };
+  const speak = c => {
+    const pool = LINES[c.kind], prev = lastSaid.get(c.kind), rest = pool.filter(q => q !== prev), text = rest[(Math.random() * rest.length) | 0]; lastSaid.set(c.kind, text);
+    talk = { id: c.id, t, c }; sayBox.textContent = text; sayBox.hidden = false; sayBox.tf = ''; clearTimeout(speak.off); speak.off = setTimeout(hush, 2800);
+    if (!reduce && sayBox.animate) sayBox.animate([{ opacity: 0, scale: .5 }, { opacity: 1, scale: 1.08, offset: .7 }, { opacity: 1, scale: 1 }], { duration: 200, easing: 'ease-out' });
+    drawSay();
+  };
+  const hush = () => { talk = null; sayBox.hidden = true; };
+  const drawSay = () => { // the bubble follows whoever is speaking and stays inside the screen; if they go indoors it goes too
+    if (!talk) return; const c = crowd.find(q => q.id === talk.id); if (!c && t > talk.t + .1) return hush(); if (c) talk.c = c;
+    const [x, y] = spotOf(talk.c), k = (view[2] - view[0]) * PX / fv.clientWidth || 1, half = (sayBox.offsetWidth / 2 + ((y - view[1]) * PX / k < 150 ? 76 : 8)) * k / PX, X = clamp(x, view[0] + half, Math.max(view[0] + half, view[2] - half)), tall = (sayBox.offsetHeight + 20) * k / PX, Y = Math.max(y - talk.c.h - 3 - 10 * k / PX, view[1] + tall);
+    const tf = `translate(${X * PX}px,${Y * PX}px) translate(-50%,-100%) scale(${k})`; if (sayBox.tf !== tf) { sayBox.style.transform = sayBox.tf = tf; sayBox.style.setProperty('--tail', clamp((x - X) * PX / k, 22 - sayBox.offsetWidth / 2, sayBox.offsetWidth / 2 - 22) + 'px'); }
   };
   const drawIsland = (it, X, Y) => {
     const B = reduce ? { kick: 0, hat: 0, beat: 0, bar: 1 } : beat(t), fr = reduce ? 0 : 1;
@@ -752,11 +791,12 @@ header,.me{transition:opacity .4s}
         const [x, y, dx, k, inside] = r; if (inside) { lit = true; return; } if (k > 0 || Math.hypot(x - DOOR[0], y - DOOR[1]) < 9) open = true;
         list.push({ y: k > 0 ? 6.3 : Math.max(6.3, y), f: () => {
           if (k > 0) { g.save(); g.beginPath(); g.rect(X + DOOR[0] - 5, Y - 7, 10, 40); g.clip(); } // going in, they pass up behind the wall over the door
-          put(person(p.look, 'walk', ((t * 6 + n) | 0) % 2), X + x, Y + y - k * 17, dx < 0); if (k > 0) g.restore();
+          put(person(p.look, 'walk', ((t * 6 + n) | 0) % 2), X + x, Y + y - k * 17 - (k > 0 ? 0 : hopOf('home' + n)), dx < 0); if (k < .4) note1('home' + n, it, x, y, 'home'); if (k > 0) g.restore();
         } }); return;
       }
       const q = clamp((now - it.up - n * .045) / .2, 0, 1), hop = clamp((now - it.up - n * .045 - .2) / .22, 0, 1); if (q > 0) list.push({ y: p.y, f: () => {
       let pose = p.pose, x = X + p.x, y = Y + p.y, f = 0, flip = false;
+      const cid = p.id || it.id + n; if (!p.me) note1(cid, it, x - X, y - Y, p.spec ? 'guest' : it.id, pose === 'sit' ? 15 : 18);
       if (reduce) { p.sx = p.x; p.sy = p.y; put(person(p.spec || p.look, pose, 0), x, y); if (p.me) put(marker(), x, y - 23); return; }
       if (pose === 'walk' && homes && !p.spec && now > DIVE + .8) pose = since(it.id) < 3 ? 'cheer' : 'stand'; // residents wait for their next turn at the house
       else if (pose === 'walk') { const a = t * .45 + p.look, amp = p.spec ? 4 : 9 * (homes ? clamp(1 - (now - DIVE) / .8, 0, 1) : 1); x += Math.sin(a) * amp; flip = Math.cos(a) < 0; f = ((t * 5 + p.look) | 0) % 2; if (since(it.id) < 3) { pose = 'cheer'; } }
@@ -766,7 +806,7 @@ header,.me{transition:opacity .4s}
       const j = p.born > introT + it.up ? t - p.born : 9; if (j < .9) { const q = j < .5 ? 1 - (j / .5) ** 2 : 0; y -= R(q * 90 + (j > .5 ? Math.sin((j - .5) / .4 * 3.14) * 7 : 0)); pose = 'cheer'; f = 1; }
       if (hop > 0 && hop < 1) { y -= R(Math.sin(hop * 3.14) * 4); pose = 'cheer'; f = 1; }
       if (q < 1) { g.save(); g.beginPath(); g.rect(0, 0, cw, y + 1); g.clip(); put(person(p.spec || p.look, 'cheer', 1), x, y + R((1 - q) * 17)); g.restore(); return; }
-      put(person(p.spec || p.look, pose, f), x, y, flip); p.sx = x - X; p.sy = y - Y;
+      if (!p.me) crowd[crowd.length - 1].x = x - X; put(person(p.spec || p.look, pose, f), x, y - hopOf(cid), flip); p.sx = x - X; p.sy = y - Y;
       if (p.me) put(marker(), x, y - 23 + R(Math.sin(t * 4)));
     } }); });
     if (homes && (open || lit)) list.push({ y: 6.1, f: () => { // the door opens for them, and the windows light up while someone is in
@@ -774,7 +814,7 @@ header,.me{transition:opacity .4s}
       if (lit) for (const x of [9, 28]) { rect(hx + x, hy + 25, 3, 5, '#ffd36b'); rect(hx + x + 4, hy + 25, 2, 5, '#ffd36b'); }
     } });
     if (it.slots.length) drawQueue(it, X, Y, now, list);
-    for (const w of it.walkers || []) list.push({ y: w.ry, f: () => { put(person(w.spec, 'walk', reduce ? 0 : ((t * 7) | 0) % 2), X + w.rx, Y + w.ry, w.dx < 0); if (w.me) put(marker(), X + w.rx, Y + w.ry - 23 + R(Math.sin(t * 4))); } });
+    for (const w of it.walkers || []) list.push({ y: w.ry, f: () => { put(person(w.spec, 'walk', reduce ? 0 : ((t * 7) | 0) % 2), X + w.rx, Y + w.ry - hopOf(w.id), w.dx < 0); if (!w.me) note1(w.id, it, w.rx, w.ry, 'guest'); if (w.me) put(marker(), X + w.rx, Y + w.ry - 23 + R(Math.sin(t * 4))); } });
     if (it.S.fire && now > it.up) list.push({ y: it.S.fire[1], f: () => {
       const x = X + it.S.fire[0], y = Y + it.S.fire[1], q = (t * 9) | 0; for (let i = -6; i <= 6; i += 3) rect(x + i, y + 1 + (Math.abs(i) < 4 ? 1 : 0), 2, 2, '#7f93b8');
       rect(x - 5, y - 1, 11, 2, '#7a4430'); rect(x - 3, y - 2, 8, 1, '#a8633f');
@@ -915,7 +955,7 @@ header,.me{transition:opacity .4s}
   let last = performance.now();
   const frame = now => {
     const dt = clamp((now - last) / 1000, 0, .05); last = now; if (!reduce) t += dt; if (gate) introT = t; else if (synced) { const q = song.sec(); if (q === null) { introT = Math.min(introT + dt, t); if ((held += dt) > 1.5 || !song.wanted()) synced = false; } else if (q > ARCH0 + 1) synced = false; else introT = t - q; }
-    drawSea(t);
+    drawSea(t); crowd = [];
     const B = beat(t), music = isles.find(i => i.id === 'music');
     // only the music island pumps to the beat; its ripples follow the shoreline
     const now2 = iv(); opening2(now2);
@@ -940,7 +980,7 @@ header,.me{transition:opacity .4s}
     const swimUp = isles.find(i => i.id === 'swim').up, goldUp = isles.find(i => i.id === 'gold').up;
     // the start screen is open sea; the swimmers and boats turn up one by one with a splash once it has begun, the dolphins and gulls after them
     movers.forEach((o, i) => { if (now2 < 1 + i * .4 || (o.lane && now2 < swimUp + .6)) { o.away = true; if (o.hist) o.hist.length = 0; return; }
-      if (o.away) { o.away = false; const [x, y] = at(o.p, t * o.p.v + o.off); if (now2 < DIVE) splash(x, y, 14); } const [x, y, dx, dy] = at(o.p, t * o.p.v + o.off); if (o.t === 'swim') track(o, x, y); draws.push({ y, f: () => {
+      if (o.away) { o.away = false; const [x, y] = at(o.p, t * o.p.v + o.off); if (now2 < DIVE) splash(x, y, 14); } const [x, y, dx, dy] = at(o.p, t * o.p.v + o.off); if (o.t === 'swim') { track(o, x, y); note1('m' + i, null, x, y + 5, 'sea', 10); } else if (o.t === 'row') note1('m' + i, null, x, y + 2, 'boat', 16); draws.push({ y, f: () => {
       if (o.t === 'sail') drawSail(x, y, dx); else if (o.t === 'row') drawRow(x, y, dx); else if (o.t === 'shark') drawShark(x, y, dx);
       else { drawWake(o, t); const ai = ((R(Math.atan2(dy, dx) / 6.2832 * 16) % 16) + 16) % 16, f = ((t * 5 + o.i * .7) | 0) % 4; put(swimSprite(ai, f, o.suit), x, y); if (f % 2 === 0) { const l = Math.hypot(dx, dy) || 1, sx = x + dx / l * 11, sy = y + dy / l * 9; px(sx, sy - 2, '#ffffff'); px(sx + 2, sy, '#ffffff'); px(sx - 2, sy + 1, '#c9e8ff'); } }
     } }); });
@@ -951,7 +991,7 @@ header,.me{transition:opacity .4s}
     for (const [i, b] of gulls.entries()) { if (now2 < 2) { b.x = -14 - i * 50; continue; } if (!reduce) { b.x += b.v * dt; if (b.x > cw + MX + 10) { b.x = -MX - 10; b.y = ch * (.06 + Math.random() * .75); } } drawGull(b); }
     if (!offered && !document.hidden && panel.hidden && menu.hidden && !cam && now2 > DIVE + WALK + HOP + .1) { offered = true; open('sub', true); }
     if (bonusDue && offered && t - closedAt > 1.5 && !document.hidden && panel.hidden && menu.hidden && !cam && !trips.size && now2 > DIVE + 5.4) { bonusDue = false; open('bonus'); }
-    drawTags(); drawTaps(); drawParts(dt);
+    drawTags(); drawTaps(); drawParts(dt); drawSay();
     if (!reduce) requestAnimationFrame(frame);
   };
 
@@ -1073,6 +1113,7 @@ header,.me{transition:opacity .4s}
     }
   };
   const drawTrip = tr => {
+    if (!tr.me) note1(tr.id, null, tr.x, tr.y + 5, 'guest', 10);
     const q = (t - tr.dive) / .36; if (q >= 0 && q < 1) { put(person(tr.spec, 'cheer', 1), tr.x, tr.y - R(Math.sin(q * 3.1416) * 13), tr.dx < 0); return; }
     track(tr, tr.x, tr.y); if (tr.me) { drawRibbon(tr.hist, 0); callDolphin(tr); } else drawWake(tr, t); const ai = ((R(Math.atan2(tr.dy, tr.dx) / 6.2832 * 16) % 16) + 16) % 16; put(swimSprite(ai, ((t * 7) | 0) % 4, null, tr.spec), tr.x, tr.y); if (tr.me) put(marker(), tr.x, tr.y - 14 + R(Math.sin(t * 4)));
   };
@@ -1174,9 +1215,9 @@ header,.me{transition:opacity .4s}
     for (const p of it.props) { const s = p.palm ? p.palm[1] : p.sp, a = x - it.X - p.x + s.ax, b = y - it.Y - p.y - (p.dy || 0) + s.ay; if (s.get(Math.floor(a), Math.floor(b))) return it.id; }
   } return null; };
   let opening = 0, shown = null, kb = false;
-  cv.addEventListener('pointermove', e => { hover = e.pointerType === 'mouse' ? pick(where(e)) : null; cv.style.cursor = hover ? 'pointer' : ''; });
+  cv.addEventListener('pointermove', e => { const m = e.pointerType === 'mouse' ? where(e) : null, w = m && who(m); hover = m && !w ? pick(m) : null; cv.style.cursor = hover || w ? 'pointer' : ''; });
   cv.addEventListener('pointerleave', () => hover = null);
-  cv.addEventListener('click', e => { if (iv() < ARCH0 - .1) { if (synced) song.chorus(); synced = false; introT = t - ARCH0 + .1; return; } const p = where(e), id = pick(p); if (!id) return tapWorld(...p); clearTimeout(opening); if (id === 'avatar') return open(id); if (PLACES.some(q => q[0] === id)) swimTo(id); gimmick(id); if (reduce) open(id); else opening = setTimeout(() => open(id), 750); });
+  cv.addEventListener('click', e => { if (iv() < ARCH0 - .1) { if (synced) song.chorus(); synced = false; introT = t - ARCH0 + .1; return; } const p = where(e), id = pick(p), w = id === 'avatar' ? null : who(p); if (w) { if (!w.it) taps.push({ x: w.x, y: w.y, t }); return speak(w); } hush(); if (!id) return tapWorld(...p); clearTimeout(opening); if (id === 'avatar') return open(id); if (PLACES.some(q => q[0] === id)) swimTo(id); gimmick(id); if (reduce) open(id); else opening = setTimeout(() => open(id), 750); });
   labels.addEventListener('click', e => { const b = e.target.closest('.lab'); if (b) { if (iv() < ARCH1) { synced = false; introT = t - ARCH1 - 9; } gimmick(b.dataset.id); open(b.dataset.id); } });
 
   /* ---------- menu: every entry flies the camera to its island ---------- */
