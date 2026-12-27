@@ -682,7 +682,6 @@ header,.me{transition:opacity .4s}
     if (reduce) return;
     const b = gulls.find(b => Math.hypot(b.x - x, b.y - y) < 14); if (b) { if (gulls.length < 12) gulls.push({ x: b.x - 6, y: b.y + 8, v: b.v + 6, p: Math.random() * 6 }); b.v += 12; return; }
     if (Math.hypot(crate[0] - x, crate[1] - y) < 16 && crateDay !== today) { crateDay = today; crateAt = t; try { localStorage.setItem('lith-crate', today); } catch (e) {} setTimeout(() => emit(crate[0], crate[1], 'drop', 16, { sp: 45, g: 140, w: 16 }), 1300); emit(crate[0], crate[1] - 12, 'coin', 6, { sp: 85, g: 160, life: 1, spread: 1.2 }); return; }
-    if (mer && Math.abs(x - mer.x) < 18 && y > mer.y - 32 && y < mer.y + 5 && t - mer.t > .5 && t - mer.t < mer.bye) { emit(mer.x, mer.y - 26, 'coin', 3, { sp: 70, g: 150, life: 1, spread: 1.3 }); mer.bye = Math.min(mer.bye, t - mer.t + .7); return; }
     taps.push({ x, y, t }); emit(x, y, 'drop', 10, { sp: 42, g: 130 });
     for (const d of dols) if (Math.abs(x - d.X - d.dir * DL / 2) < 50 && Math.abs(y - d.Y) < 34) d.off = ((1.5 - t) % 6 + 6) % 6;
     for (const o of movers) { const [mx, my] = at(o.p, t * o.p.v + o.off); if (o.t !== 'shark' && Math.hypot(mx - x, my - y) < 16) emit(mx, my, 'drop', 18, { sp: 55, g: 140 }); }
@@ -715,54 +714,6 @@ header,.me{transition:opacity .4s}
     if (fired < 2 && now > ARCH0 + 1) { fired = 2; fv.classList.remove('intro'); const h = isles.find(i => i.id === 'home'); if (now < ARCH1) emit(h.X, h.Y - 100, 'confetti', 70, { sp: 70, g: 70, life: 1.9, spread: 3, w: 220, c: [CORAL, GOLD, '#ffffff', '#7fd6b0', '#ff9fb0', '#a98be8'] }); }
   };
   if (reduce) { fv.classList.remove('intro'); setTimeout(() => { still = false; frame(last); if (bonusDue && panel.hidden) { bonusDue = false; open('bonus'); } }, 5000); }
-
-  /* ---------- a mermaid: now and then she comes up somewhere in open water, waves, and dives with a flick of her tail ---------- */
-  const HAIR1 = '#4b3a86', HAIR2 = '#33265f', SKIN1 = '#d99b6c', SKIN2 = '#b97a50', SCALE1 = '#ff9db8', SCALE2 = '#e0648c', FLUKE = '#ffd9e2';
-  const fluke = (o, x, y, lean) => { // two lobes over a narrow stem
-    for (let k = 0; k < 7; k++) { const w = k < 2 ? 2 : k < 4 ? 3 : k < 6 ? 2 : 1; o.rect(x - 2 - k + lean, y + 5 - R(k * .85), w, 2, k > 3 ? FLUKE : SCALE1).rect(x + 2 + k - w + 1 + lean, y + 5 - R(k * .85), w, 2, k > 3 ? FLUKE : SCALE1); }
-    o.rect(x - 1 + lean, y + 5, 3, 3, SCALE1);
-  };
-  const mermaid = f => kit('mer' + f, () => {
-    const o = Sp(42, 36, 17, 32), up = f % 2;
-    // the end of her tail shows behind her
-    fluke(o, 33, 14, up ? 1 : 0); o.rect(32 + up, 21, 3, 3, SCALE1).rect(32, 24, 3, 9, SCALE1); for (let y = 23; y < 33; y += 2) o.set(33, y, SCALE2);
-    // long hair falls behind the body
-    o.rect(11, 6, 12, 7, HAIR1).rect(10, 9, 14, 12, HAIR1).rect(9, 14, 3, 11, HAIR1).rect(22, 14, 3, 9, HAIR1).rect(10, 24, 2, 3, HAIR2).rect(22, 21, 2, 3, HAIR2); for (const [x, y, h] of [[10, 12, 9], [23, 12, 8], [12, 17, 6]]) o.rect(x, y, 1, h, HAIR2);
-    // body
-    o.rect(13, 16, 8, 9, SKIN1).rect(20, 16, 1, 9, SKIN2).rect(15, 14, 4, 2, SKIN2).rect(14, 22, 6, 3, SKIN1);
-    o.rect(13, 18, 3, 3, GOLD).rect(18, 18, 3, 3, GOLD).rect(16, 19, 2, 1, '#c98a2a'); o.set(14, 18, '#fff0a8'); o.set(19, 18, '#fff0a8');
-    o.rect(12, 25, 10, 8, SCALE1); for (let y = 25; y < 33; y++) for (let x = 12; x < 22; x++) if ((x + (y >> 1) * 2) % 4 === 0 && y % 2) o.set(x, y, SCALE2); o.rect(12, 25, 10, 1, FLUKE);
-    // face
-    o.rect(13, 7, 8, 8, SKIN1).rect(12, 5, 10, 3, HAIR1).rect(12, 7, 2, 4, HAIR1).rect(20, 7, 2, 3, HAIR1).rect(14, 5, 4, 1, '#7a66c0');
-    o.rect(15, 10, 1, 2, INK).rect(18, 10, 1, 2, INK); o.set(14, 12, '#f08a80'); o.set(20, 12, '#f08a80'); o.rect(16, 13, 2, 1, '#8e2f2a'); o.rect(20, 5, 3, 3, CORAL); o.set(21, 4, CORAL); o.set(21, 6, '#fff0a8'); o.set(20, 13, '#7fd6ff');
-    // one arm rests, the other waves
-    o.rect(11, 17, 2, 6, SKIN1).rect(11, 23, 2, 1, SKIN2);
-    if (up) o.rect(21, 16, 3, 2, SKIN1).rect(24, 12, 2, 5, SKIN1).rect(25, 9, 3, 3, SKIN1); else o.rect(21, 16, 3, 2, SKIN1).rect(23, 12, 2, 5, SKIN1).rect(22, 9, 3, 3, SKIN1);
-    return o.outline().done();
-  });
-  const tailUp = f => kit('mertail' + f, () => { const o = Sp(26, 30, 12, 28), l = [-1, 0, 1][f]; fluke(o, 12, 4, l * 2); for (let y = 11; y < 29; y++) { const k = (y - 11) / 18, w = 1 + R(k * 3), x = 12 + R(l * 2 * (1 - k) ** 1.5); o.rect(x - w, y, w * 2 + 1, 1, SCALE1); for (let q = -w; q <= w; q++) if ((q + y) % 3 === 0 && y % 2) o.set(x + q, y, SCALE2); } return o.outline().done(); });
-  let mer = null, merAt = ARCH1 + 9;
-  const callMermaid = () => { // a free spot of sea, inside whatever part of the map is on screen
-    const [x0, y0, x1, y1] = view, fits = (x, y) => { for (const dx of [-24, 0, 26]) for (const dy of [-34, -14, 8]) if (isleAt(x + dx, y + dy)) return false; return true; };
-    for (let i = 0; i < 80; i++) {
-      const x = R(x0 + 30 + Math.random() * (x1 - x0 - 60)), y = R(y0 + 52 + Math.random() * (y1 - y0 - 66)); if (x < 24 || x > cw - 24 || y < 48 || y > ch - 10 || !fits(x, y)) continue;
-      const sub = isles.find(q => q.id === 'ocean'), sw = isles.find(q => q.id === 'swim'); if (Math.abs(x - sub.X) < 76 && Math.abs(y - sub.Y + 10) < 44) continue; if (sw.lanes.some(([a, b, w]) => x > a - 26 && x < a + w + 26 && y > b - 8 && y - 30 < b + 6)) continue;
-      if (dols.some(d => x > Math.min(d.X, d.X + d.dir * DL) - 34 && x < Math.max(d.X, d.X + d.dir * DL) + 34 && y > d.Y - 44 && y < d.Y + 34)) continue;
-      if (movers.some(o => { const [a, b] = at(o.p, t * o.p.v + o.off); return Math.abs(a - x) < 44 && Math.abs(b - y + 8) < 34; })) continue;
-      if (Math.hypot(x - crate[0], y - crate[1]) < 46 || (x > x1 - 80 && (y > y1 - 74 || y < y0 + 70)) || (x < x0 + 60 && y < y0 + 74)) continue; if (!panel.hidden && cam) { const r = panel.getBoundingClientRect(), w = world.getBoundingClientRect(), k = w.width / cw, px0 = (r.left - w.left) / k, py0 = (r.top - w.top) / k; if (x > px0 - 30 && x < px0 + r.width / k + 20 && y > py0 - 10 && y < py0 + r.height / k + 40) continue; }
-      return { x, y, t, bye: 5.4, flip: Math.random() < .5 };
-    } return null;
-  };
-  const drawMermaid = m => {
-    const v = t - m.t, fl = (t * 12) | 0, back = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2, d = v - m.bye;
-    let deep = v < .7 ? 34 * (1 - back(v / .7)) : 1 + Math.sin(t * 2.4) * 1.2; if (d > 0) deep = d < .16 ? 1 - 4 * Math.sin(d / .16 * 1.571) : -3 + 40 * ((d - .16) / .42) ** 2; deep = R(deep);
-    const show = (sp, dy) => { g.save(); g.beginPath(); g.rect(-MX, -MY, cw + MX * 2, m.y + 1 + MY); g.clip(); put(sp, m.x, m.y + dy, m.flip); g.restore(); };
-    if (deep < 34 && d < .6) { show(mermaid(((t * 3.4) | 0) % 2), deep); for (let i = -10; i <= 19; i++) if ((i < 8 || i > 13) && hash(i, fl, 61) > .3) px(m.x + (m.flip ? -i : i), m.y + 1, '#ffffff'); }
-    const u = (d - .55) / 1.1; if (u > 0 && u < 1) { const dy = R(u < .25 ? 28 * (1 - u / .25) ** 2 : u < .6 ? 0 : 30 * ((u - .6) / .4) ** 2); show(tailUp(u < .25 ? 1 : ((t * 9) | 0) % 3), dy); for (let i = -7; i <= 7; i++) if (hash(i, fl, 62) > .3) px(m.x + i, m.y + 1, '#ffffff'); }
-    for (const [q, k] of [[v - .08, 18], [d - .42, 14], [d - 1.35, 22]]) if (q > 0 && q < .95) for (let i = 0; i < k; i++) { const vx = (hash(i, 63) - .5) * 60, vy = 28 + hash(i, 64) * 46, py = -vy * q + 78 * q * q; if (py < 1) rect(R(m.x + vx * q), R(m.y + py), i % 3 ? 1 : 2, i % 3 ? 1 : 2, i % 2 ? '#ffffff' : '#c9e8ff'); }
-    for (const q of [v, d - 1.35]) { const a = q / 1.1; if (a > 0 && a < 1) for (let i = 0; i < 60; i++) if (hash(i, 65) > a) px(m.x + Math.cos(i / 60 * 6.283) * (8 + a * 18), m.y + 1 + Math.sin(i / 60 * 6.283) * (8 + a * 18) * .4, a < .4 ? '#ffffff' : '#94ccf8'); }
-    if (v > .7 && d < 0 && hash((t * 5) | 0, 66) > .4) { const a = hash((t * 5) | 0, 67) * 40 - 20, b = hash((t * 5) | 0, 68) * 26; px(m.x + a, m.y - 6 - b, '#ffffff'); px(m.x + a + 1, m.y - 6 - b, '#fff0a8'); px(m.x + a - 1, m.y - 6 - b, '#fff0a8'); px(m.x + a, m.y - 7 - b, '#fff0a8'); px(m.x + a, m.y - 5 - b, '#fff0a8'); }
-  };
 
   /* ---------- frame ---------- */
   let last = performance.now();
@@ -797,8 +748,6 @@ header,.me{transition:opacity .4s}
     } }); });
     for (const d of dols) { if (d.near) { const u = ((t + d.off) % 6 - 1.5) / JT, busy = u >= 0 && u < 2.3; if (!busy) d.mute = now2 > ARCH0 - 2.8 && now2 < ARCH1 + 2.2; } if (!d.mute) draws.push({ y: d.Y, f: () => drawDolphin(d) }); }
     const sunkAt = crateAt < 0 ? 0 : clamp((t - crateAt - .7) / .8, 0, 1), cr = crateDay === today && crateAt < 0 ? 1 : Math.max(1 - clamp((now2 - goldUp) / .5, 0, 1), sunkAt * sunkAt); if (cr < 1) draws.push({ y: crate[1], f: () => { const k = R(cr * 22), y = crate[1] + R(Math.sin(t * 1.8) * 1.5), c = crateAt < 0 ? kit('chest', () => chestSp(false)) : kit('open', () => chestSp(true)); if (k < 22) g.drawImage(c.c, 0, 0, c.w, 22 - k, crate[0] - 13, y - 21 + k, c.w, 22 - k); for (let i = -14; i < 15; i++) if (hash(i, (t * 5) | 0) > .3) px(crate[0] + i, y + 1, FOAM); } });
-    if (!reduce && !mer && now2 > merAt && !document.hidden) { mer = callMermaid(); if (!mer) merAt = now2 + 3; }
-    if (mer) { if (t - mer.t > mer.bye + 2.4) { mer = null; merAt = now2 + 16 + Math.random() * 18; } else draws.push({ y: mer.y, f: () => drawMermaid(mer) }); }
     draws.sort((a, b) => a.y - b.y).forEach(d => d.f());
     drawArch(now2);
     for (const b of gulls) { if (!reduce) { b.x += b.v * dt; if (b.x > cw + MX + 10) { b.x = -MX - 10; b.y = ch * (.06 + Math.random() * .75); } } drawGull(b); }
@@ -831,7 +780,7 @@ header,.me{transition:opacity .4s}
       if (Math.abs(x - sb.X) < 58 && y > sb.Y - 40 && y < sb.Y + 16) c = 60; // round the submarine
       if (inLanes(x, y)) c = 80; // never across the lanes
       if (Math.abs(x - pier[0]) < 14 && y > pier[1] && y < pier[1] + 30) c = 80; // nor under the jetty
-      if (crateDay !== today && Math.hypot(x - crate[0], y - crate[1] + 6) < 22) c = 40; if (mer && Math.hypot(x - mer.x, y - mer.y + 8) < 30) c = 40;
+      if (crateDay !== today && Math.hypot(x - crate[0], y - crate[1] + 6) < 22) c = 40;
       for (const o of lines) { const d = nearPath(o.p, x, y); if (d < (o.t === 'sail' ? 20 : 15)) c = Math.max(c, o.t === 'sail' ? 14 : 3.5); } // boats and the shark have their own water
       for (const it of built) {
         if (Math.abs(x - it.X) > it.w / 2 + 40 || Math.abs(y - it.Y) > it.h / 2 + 40) continue;
