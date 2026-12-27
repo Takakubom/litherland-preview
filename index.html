@@ -648,25 +648,38 @@ header,.me{transition:opacity .4s}
     const show = () => btn.setAttribute('aria-pressed', !!src && want);
     // the song is fetched and decoded while the page opens, so it starts the moment it may
     const A = window.AudioContext || window.webkitAudioContext;
-    try { if (A) { ac = new A(); vol = ac.createGain(); vol.gain.value = 0; vol.connect(ac.destination); } } catch (e) { ac = null; }
+    const make = () => { ac = new A(); vol = ac.createGain(); vol.gain.value = 0; vol.connect(ac.destination); };
+    try { if (A) make(); } catch (e) { ac = null; }
+    // iPhones silence Web Audio while the ring switch is off. Declaring this as playback, or on older ones keeping a silent <audio> going, lets the song through
+    let quiet = null; const unlock = () => {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return;
+      if (!quiet) { const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), w = (o, q) => [...q].forEach((c, i) => b[o + i] = c.charCodeAt(0)); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); quiet = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', ''); }
+      quiet.play().catch(() => {});
+    };
     let loading = null; const load = () => loading || (loading = fetch('music/song.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => { loading = null; return null; }));
     if (ac && want) load();
     const play = (buf, from) => { if (src) src.stop(); src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = LOOP; src.connect(vol); at0 = ac.currentTime + .05; src.start(at0, from); };
-    const start = async () => {
+    let pending = null; const start = () => busy ? pending : (pending = begin());
+    const begin = async () => {
       want = true; if (!ac) return;
-      ac.resume().catch(() => {}); // has to happen inside the tap itself
+      // both have to happen inside the tap itself. A context made before the tap can stay stuck on phones, so the first tap makes a fresh one
+      unlock(); if (!src && !busy && ac.state !== 'running') { const old = ac; try { make(); Promise.resolve(loading).then(() => old.close()).catch(() => {}); } catch (e) { ac = old; } }
+      ac.resume().catch(() => {});
       if (!src && !busy) {
-        busy = true; const buf = await load(); busy = false;
+        busy = true; const buf = await load() || await load(); busy = false; // one more try if the network dropped
         if (buf) play(buf, IN);
       }
       if (src && want) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(.7, ac.currentTime, .03); } show();
     };
-    const stop = () => { want = false; if (ac) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(0, ac.currentTime, .06); setTimeout(() => { if (!want) ac.suspend(); }, 350); } show(); };
+    const stop = () => { want = false; if (ac) { vol.gain.cancelScheduledValues(ac.currentTime); vol.gain.setTargetAtTime(0, ac.currentTime, .06); setTimeout(() => { if (!want) { ac.suspend(); if (quiet) quiet.pause(); } }, 350); } show(); };
     btn.addEventListener('click', e => { e.stopPropagation(); if (src && want) stop(); else start(); try { localStorage.setItem('lith-sound', want ? 'on' : 'off'); } catch (e) {} });
     // browsers allow sound only after a tap or a key, so the first one starts it unless it was turned off before
     const first = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (e.target.closest && e.target.closest('#snd')) return off(); if (want) start(); off(); }, off = () => { removeEventListener('click', first, true); removeEventListener('keydown', first, true); };
     addEventListener('click', first, true); addEventListener('keydown', first, true);
-    document.addEventListener('visibilitychange', () => { if (!ac || !want) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+    document.addEventListener('visibilitychange', () => { if (!ac || !want) return; if (document.hidden) { ac.suspend(); if (quiet) quiet.pause(); } else { ac.resume().catch(() => {}); if (quiet) quiet.play().catch(() => {}); } });
+    // a call, another app or a lock screen can stop it: the next touch picks it up again
+    for (const k of ['touchend', 'click']) addEventListener(k, () => { if (src && want && ac.state !== 'running') { unlock(); ac.resume().catch(() => {}); } }, true);
     return { pos: () => src && want && ac.state === 'running' && ac.currentTime > at0 ? (ac.currentTime - at0) * 1.8 : null, // in beats: 108 a minute
       sec: () => src && want && ac.state === 'running' ? Math.max(0, ac.currentTime - at0) : null, // since it was started
       chorus: () => { if (src && want) play(src.buffer, CHORUS - .1); }, start, wanted: () => !!ac && want, free: () => ac.state === 'running' }
@@ -675,7 +688,7 @@ header,.me{transition:opacity .4s}
   // lets sound play by itself, for a visitor who turned it off, or with reduced motion
   let synced = false, held = 0; // while true, the opening follows the song's own clock
   let gate = !reduce && song.wanted(); const gateBtn = document.getElementById('gate');
-  const go = () => { if (!gate || gateBtn.classList.contains('gone')) return; gateBtn.classList.add('gone'); Promise.race([song.start(), new Promise(r => setTimeout(r, 2500))]).then(() => { gate = false; synced = true; gateBtn.hidden = true; }); };
+  const go = () => { if (!gate || gateBtn.classList.contains('gone')) return; gateBtn.classList.add('gone'); Promise.race([song.start(), new Promise(r => setTimeout(r, 5000))]).then(() => { gate = false; synced = true; gateBtn.hidden = true; }); };
   gateBtn.addEventListener('click', go);
   if (gate) setTimeout(() => { if (song.free()) go(); else gateBtn.hidden = false; }, 300);
   addEventListener('keydown', e => { if (gate && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
