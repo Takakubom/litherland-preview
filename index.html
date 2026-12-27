@@ -213,7 +213,7 @@ header,.me{transition:opacity .4s}
     <button class="snd" id="snd" type="button" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 13 13" aria-hidden="true" fill="currentColor"><path d="M1 5h2v3H1zM3 4h1v5H3zM4 3h1v7H4zM5 2h1v9H5z"/><path class="on" d="M7 5h1v3H7zM9 3h1v1H9zM10 4h1v5h-1zM9 9h1v1H9z"/><path class="off" d="M8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM9 7h1v1H9zM8 8h1v1H8z"/></svg></button>
   </header>
   <button class="me" id="meBtn" type="button" aria-label="Create your avatar"><canvas width="110" height="110" aria-hidden="true"></canvas><span aria-hidden="true"></span></button>
-  <button class="gate" id="gate" type="button" hidden><span>TAP TO START</span></button>
+  <button class="gate" id="gate" type="button" hidden><span>START</span></button>
   <nav class="menu" id="menu" aria-label="Islands" hidden></nav>
   <p class="toast" id="toast" role="status" hidden></p>
   <svg class="tail" id="tail" aria-hidden="true"><path fill="#fff"/></svg>
@@ -922,15 +922,17 @@ header,.me{transition:opacity .4s}
     for (const tr of trips.values()) if (tr.wet) draws.push({ y: tr.y, f: () => drawTrip(tr) });
     if (ribbons.length || escorts.length) { draws.push({ y: -99, f: drawLeft }); for (const d of escorts) draws.push({ y: d.Y, f: () => drawDolphin(d) }); }
     const swimUp = isles.find(i => i.id === 'swim').up, goldUp = isles.find(i => i.id === 'gold').up;
-    movers.forEach(o => { if (o.lane && now2 < swimUp + .6) return; const [x, y, dx, dy] = at(o.p, t * o.p.v + o.off); if (o.t === 'swim') track(o, x, y); draws.push({ y, f: () => {
+    // the start screen is open sea; the swimmers and boats turn up one by one with a splash once it has begun, the dolphins and gulls after them
+    movers.forEach((o, i) => { if (now2 < 1 + i * .4 || (o.lane && now2 < swimUp + .6)) { o.away = true; if (o.hist) o.hist.length = 0; return; }
+      if (o.away) { o.away = false; const [x, y] = at(o.p, t * o.p.v + o.off); if (now2 < DIVE) splash(x, y, 14); } const [x, y, dx, dy] = at(o.p, t * o.p.v + o.off); if (o.t === 'swim') track(o, x, y); draws.push({ y, f: () => {
       if (o.t === 'sail') drawSail(x, y, dx); else if (o.t === 'row') drawRow(x, y, dx); else if (o.t === 'shark') drawShark(x, y, dx);
       else { drawWake(o, t); const ai = ((R(Math.atan2(dy, dx) / 6.2832 * 16) % 16) + 16) % 16, f = ((t * 5 + o.i * .7) | 0) % 4; put(swimSprite(ai, f, o.suit), x, y); if (f % 2 === 0) { const l = Math.hypot(dx, dy) || 1, sx = x + dx / l * 11, sy = y + dy / l * 9; px(sx, sy - 2, '#ffffff'); px(sx + 2, sy, '#ffffff'); px(sx - 2, sy + 1, '#c9e8ff'); } }
     } }); });
-    for (const d of dols) { if (d.near) { const u = ((t + d.off) % 6 - 1.5) / JT, busy = u >= 0 && u < 2.3; if (!busy) d.mute = now2 > ARCH0 - 2.8 && now2 < ARCH1 + 2.2; } if (!d.mute) draws.push({ y: d.Y, f: () => drawDolphin(d) }); }
+    if (now2 > 3) for (const d of dols) { if (d.near) { const u = ((t + d.off) % 6 - 1.5) / JT, busy = u >= 0 && u < 2.3; if (!busy) d.mute = now2 > ARCH0 - 2.8 && now2 < ARCH1 + 2.2; } if (!d.mute) draws.push({ y: d.Y, f: () => drawDolphin(d) }); }
     const sunkAt = crateAt < 0 ? 0 : clamp((t - crateAt - .7) / .8, 0, 1), cr = crateDay === today && crateAt < 0 ? 1 : Math.max(1 - clamp((now2 - goldUp) / .5, 0, 1), sunkAt * sunkAt); if (cr < 1) draws.push({ y: crate[1], f: () => { const k = R(cr * 22), y = crate[1] + R(Math.sin(t * 1.8) * 1.5), c = crateAt < 0 ? kit('chest', () => chestSp(false)) : kit('open', () => chestSp(true)); if (k < 22) g.drawImage(c.c, 0, 0, c.w, 22 - k, crate[0] - 13, y - 21 + k, c.w, 22 - k); for (let i = -14; i < 15; i++) if (hash(i, (t * 5) | 0) > .3) px(crate[0] + i, y + 1, FOAM); } });
     draws.sort((a, b) => a.y - b.y).forEach(d => d.f());
     drawArch(now2);
-    for (const b of gulls) { if (!reduce) { b.x += b.v * dt; if (b.x > cw + MX + 10) { b.x = -MX - 10; b.y = ch * (.06 + Math.random() * .75); } } drawGull(b); }
+    for (const [i, b] of gulls.entries()) { if (now2 < 2) { b.x = -14 - i * 50; continue; } if (!reduce) { b.x += b.v * dt; if (b.x > cw + MX + 10) { b.x = -MX - 10; b.y = ch * (.06 + Math.random() * .75); } } drawGull(b); }
     if (!offered && !document.hidden && panel.hidden && menu.hidden && !cam && now2 > DIVE + WALK + HOP + .1) { offered = true; open('sub', true); }
     if (bonusDue && offered && t - closedAt > 1.5 && !document.hidden && panel.hidden && menu.hidden && !cam && !trips.size && now2 > DIVE + 5.4) { bonusDue = false; open('bonus'); }
     drawTags(); drawTaps(); drawParts(dt);
