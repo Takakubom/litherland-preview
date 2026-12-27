@@ -151,10 +151,10 @@ header,.me{transition:opacity .4s}
 @media(max-width:600px){.lab .sl:not(#sl-music){display:none}.sub{padding:6px 10px;font-size:14px}}
 .gate{position:absolute;inset:0;z-index:20;width:100%;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;font:clamp(24px,3vw,32px)/1 "Jersey 15",sans-serif;letter-spacing:.12em}
 .gate[hidden]{display:none}
-.gate span{animation:blink 2.4s ease-in-out infinite}
+.gate span{animation:blink 1.1s steps(1) infinite}
 .gate.gone span{animation:none;opacity:0;transition:opacity .15s}
 .gate:focus{outline:none}.gate:focus-visible span{text-decoration:underline;text-underline-offset:.15em}
-@keyframes blink{50%{opacity:.7}}
+@keyframes blink{60%{opacity:0}}
 .snd{margin-left:auto;width:52px;height:52px;border:0;border-radius:50%;background:#fff;padding:0;display:grid;place-items:center;color:#16181d}
 .hud:not([hidden])+.snd{margin-left:0}
 .snd svg{width:26px;height:26px;shape-rendering:crispEdges}.snd .on{display:none}.snd[aria-pressed=true] .on{display:block}.snd[aria-pressed=true] .off{display:none}
@@ -167,7 +167,7 @@ header,.me{transition:opacity .4s}
 @media(min-width:601px) and (max-width:1100px){.me{right:calc(16px + var(--sr));bottom:calc(16px + var(--sb))}}
 /* the save button stays in reach however short the screen is */
 .panel.big .av-foot{position:sticky;bottom:0;z-index:1;background:#fff}
-@media(max-width:539px){.av-foot{display:contents}.panel.big .cta{position:sticky;bottom:8px;z-index:1;box-shadow:0 0 0 8px #fff}.av-row{margin-top:3px}.av-me{margin-top:10px}}
+@media(max-width:539px){.av-foot{display:contents}.panel.big .cta{position:sticky;bottom:-6px;z-index:1;box-shadow:0 0 0 12px #fff}.av-row{margin-top:3px}.av-me{margin-top:10px}}
 /* phones held sideways: small controls, the menu in two columns, a compact card that stands beside its island */
 @media(max-height:500px) and (orientation:landscape){
   header{padding:calc(12px + var(--st)) calc(12px + var(--sr)) 12px calc(12px + var(--sl))}.burger{width:46px;height:46px}.menu{left:calc(12px + var(--sl));top:calc(66px + var(--st))}.me{width:60px;height:60px;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb))}.me canvas{width:44px;height:44px}
@@ -196,6 +196,20 @@ header,.me{transition:opacity .4s}
   .snd{width:46px;height:46px}
   .panel.sell{width:min(580px,calc(100% - 20px));max-height:calc(100% - 20px)}.panel.sell .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
   .panel.sell ul:not(.days){display:block}
+}
+/* the smallest phones: every row of the avatar maker on one line */
+@media(max-width:380px){.av-row{grid-template-columns:56px minmax(0,1fr)}.av-row>span{font-size:16px}.th{width:34px}.sw{width:26px}.av-me input::placeholder{font-size:16px}}
+@media(max-width:340px){.th{width:31px}.th canvas{width:29px;height:29px}.sw{width:24px}.sw i{width:19px;height:19px}.panel{padding-left:14px;padding-right:14px}}
+/* tablets (a big touch screen): larger cards, menu, buttons and words, to suit the size of the picture */
+@media(pointer:coarse) and (min-width:700px) and (min-height:600px){
+  .gate{font-size:44px}.burger,.snd{width:60px;height:60px}.burger i,.burger i::before,.burger i::after{width:23px}
+  .menu{width:290px;top:calc(96px + var(--st));font-size:26px;padding:8px}.menu button{min-height:58px;gap:14px}.menu canvas{width:44px;height:44px}
+  .panel{width:420px;padding:24px 24px 22px;font-size:23px;border-radius:18px}.panel h2{font-size:36px}.panel .tag,.note{font-size:20px}
+  .panel li{padding:7px 0 7px 18px}.panel li::before{top:18px}.panel .days li{padding:8px 0 9px}.days small{font-size:19px}.days i{width:24px;height:24px}.days b{font-size:24px}
+  .count b{font-size:40px}.count span{font-size:19px}.price{font-size:50px}.price small{font-size:23px}
+  .cta,.ghost.wide{min-height:56px;font-size:26px}.ghost{font-size:24px;min-height:48px}.ghost.plain{font-size:22px}.x{width:40px;height:40px;font-size:26px}
+  .panel.big{width:min(700px,calc(100% - 40px))}.av-row{grid-template-columns:96px minmax(0,1fr);margin-top:10px}.av-row>span{font-size:20px}.sw{width:36px;height:42px}.sw i{width:28px;height:28px}.th{width:46px;height:46px}.th canvas{width:42px;height:42px}
+  .av-foot .cta{width:210px}.toast{font-size:23px}.tags{font-size:24px}.tags.near{font-size:16px}.hud{font-size:32px}
 }
 </style>
 </head>
@@ -444,7 +458,8 @@ header,.me{transition:opacity .4s}
     home: { seed: 21, blobs: [[-66, 6, 46], [-14, -16, 54], [44, -4, 52], [72, 22, 34], [6, 34, 40]], grass: 2.3, path: [[-40, 8], [-20, 20], [10, 22], [40, 16], [66, 22]],
       props: [['house', -42, 6], ['palm3', 20, -7], ['palm', -78, 0, 36, 10], ['palm', 86, 8, 30, 11]],
       hosts: [[-43, 31], [-1, 37], [41, 31]],
-      folk: [['cheer', 54, 30, 1], ['cheer', 62, 25, 2], ['cheer', 69, 30, 3], ['walk', -10, 24, 4], ['cheer', 76, 21, 5], ['walk', -58, 21, 6]] },
+      folk: [['cheer', 54, 30, 1], ['cheer', 62, 25, 2], ['cheer', 69, 30, 3], ['walk', -10, 24, 4], ['cheer', 76, 21, 5], ['walk', -58, 21, 6],
+        ['cheer', -72, 13, 7], ['cheer', -26, 30, 8], ['cheer', 4, 11, 9], ['cheer', 45, 9, 10], ['cheer', 18, 33, 14], ['cheer', 62, 12, 15], ['cheer', -14, 4, 16], ['cheer', 34, 20, 17]] },
     merch: { seed: 7, blobs: [[-30, 2, 38], [20, -4, 42], [44, 12, 24]], grass: 3, props: [['shop', -6, 6], ['palm', 44, 8, 38, 2]], folk: [['cheer', 58, 15, 13]],
       queue: [[8, 13], [-18, 13]], leave: [[8, 13], [27, 14], [32, 0], [26, -6], [-4, -6]], come: [[-10, -6], [-37, -6], [-42, 2], [-38, 13], [-18, 13]] },
     gold: { seed: 11, blobs: [[-18, 0, 34], [22, 4, 32]], grass: 9, cross: [-24, 9], props: [['rock', 18, -8, 46, 28], ['palm', -34, -4, 40, 3], ['chest', 4, 10]], folk: [['cheer', 28, 14, 21]] },
@@ -525,6 +540,7 @@ header,.me{transition:opacity .4s}
   let g = screen, PX = 2, cw = 0, ch = 0, MX = 0, MY = 0, wide = false, shut = -9, view = [0, 0, 0, 0], S = null, isles = [], labs = [], movers = [], gulls = [], dols = [], crate = null, cam = null, hover = null, seaImg = null, sea32 = null, seaCv = document.createElement('canvas'), seaG = seaCv.getContext('2d'), seaT = -1;
   const pathOf = (pts, loop, v, map) => { const p = pts.map(map); if (loop) p.push(p[0]); else p.push(...p.slice(0, -1).reverse()); const seg = []; let len = 0; for (let i = 0; i < p.length - 1; i++) { const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) || 1; seg.push([p[i], p[i + 1], l]); len += l; } return { seg, len, v }; };
   const at = (p, d) => { d = ((d % p.len) + p.len) % p.len; for (const [a, b, l] of p.seg) { if (d <= l) { const k = d / l; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, b[0] - a[0], b[1] - a[1]]; } d -= l; } return [...p.seg[0][0], 1, 0]; };
+  const TAB = matchMedia('(pointer:coarse) and (min-width:700px) and (min-height:600px)');
   const FLAT = matchMedia('(max-height:500px) and (orientation:landscape)');
   const layout = () => {
     const vw = fv.clientWidth, vh = fv.clientHeight, key = FLAT.matches ? 'W' : vw / vh >= .95 ? 'L' : vh / vw > 2 ? 'P' : 'M', L = LAY[key], dpr = devicePixelRatio || 1;
@@ -540,7 +556,7 @@ header,.me{transition:opacity .4s}
     isles = built.map(b => { const [X, Y] = map(L.at[b.id]); return Object.assign(b, { X: R(L.min ? clamp(X, b.rx + 3, cw - b.rx - 3) : X), Y: R(Y) }); });
     { const [X, Y] = map(L.at.ocean); isles.push({ id: 'ocean', X: R(X), Y: R(Y), rx: 42, ry: 2, tall: 34, ph: 1 }); }
     isles.sort((a, b) => a.Y - b.Y); RISE[key === 'P' || key === 'M' ? 'P' : 'L'].forEach((id, i) => { const it = isles.find(q => q.id === id); it.t0 = .4 + i * .55 + (id === 'home' ? 1.15 : 0); it.dur = id === 'home' ? 1.7 : 1.15; it.up = it.t0 + it.dur; });
-    { MX = MY = 0; for (const it of isles) for (const H of [150, 330]) { const c = frameOn(it, 340, H); MX = Math.max(MX, c.x / c.p, (vw - c.x) / c.p - cw); MY = Math.max(MY, c.y / c.p, (vh - c.y) / c.p - ch); } MX = Math.ceil(MX) + 2; MY = Math.ceil(MY) + 2; }
+    { MX = MY = 0; for (const it of isles) for (const H of TAB.matches ? [180, 430] : [150, 330]) { const c = frameOn(it, TAB.matches ? 420 : 340, H); MX = Math.max(MX, c.x / c.p, (vw - c.x) / c.p - cw); MY = Math.max(MY, c.y / c.p, (vh - c.y) / c.p - ch); } MX = Math.ceil(MX) + 2; MY = Math.ceil(MY) + 2; }
     const fw = cw + MX * 2, fh = ch + MY * 2; cv.width = seaCv.width = fw; cv.height = seaCv.height = fh; cv.style.cssText = `position:absolute;left:${-MX * PX}px;top:${-MY * PX}px;width:${fw * PX}px;height:${fh * PX}px`; screen.setTransform(1, 0, 0, 1, MX, MY);
     seaImg = seaG.createImageData(fw, fh); sea32 = new Uint32Array(seaImg.data.buffer); seaT = -1;
     // things that belong to an island keep their distance to it, however wide the window is
@@ -703,8 +719,8 @@ header,.me{transition:opacity .4s}
   const DOOR = [-42, 8];
   const resident = (p, n, now) => {
     const u0 = now - DIVE - 1 - n * 4.7; if (reduce || u0 < 0) return null;
-    if (!p.way) { p.way = p.x > 0 ? [[p.x, p.y], [44, 21], [10, 24], [-20, 22], [-38, 13], DOOR] : p.x > -30 ? [[p.x, p.y], [-20, 22], [-38, 13], DOOR] : [[p.x, p.y], [-47, 16], DOOR]; p.back = [...p.way].reverse(); p.long = p.way.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p.way[i - 1][0], q[1] - p.way[i - 1][1]) : 0, 0); }
-    const go = p.long / 18, thru = .8, rest = 3 + hash(n, 31) * 4, out = 7 + hash(n, 32) * 9; let u = u0 % (2 * (go + thru) + rest + out);
+    if (!p.way) { p.way = p.x > 0 && p.x <= 44 ? [[p.x, p.y], [Math.min(p.x, 10), 24], [-20, 22], [-38, 13], DOOR] : p.x > 0 ? [[p.x, p.y], [44, 21], [10, 24], [-20, 22], [-38, 13], DOOR] : p.x > -30 ? [[p.x, p.y], [-20, 22], [-38, 13], DOOR] : [[p.x, p.y], [-47, 16], DOOR]; p.back = [...p.way].reverse(); p.long = p.way.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p.way[i - 1][0], q[1] - p.way[i - 1][1]) : 0, 0); }
+    const go = p.long / 18, thru = .8, rest = 3 + hash(n, 31) * 4, out = 14 + hash(n, 32) * 16; let u = u0 % (2 * (go + thru) + rest + out);
     if (u < go) return [...(along(p.way, u * 18) || [...DOOR, 1]), 0]; u -= go;
     if (u < thru) return [...DOOR, 1, u / thru]; u -= thru;
     if (u < rest) return [...DOOR, 1, 1, true]; u -= rest;
